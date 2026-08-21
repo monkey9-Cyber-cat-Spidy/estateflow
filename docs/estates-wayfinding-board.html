@@ -1,0 +1,656 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ventra Estates — Wayfinding board (operator console landmarks)</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;450;500;600&family=Fraunces:opsz,wght@9..144,500;9..144,600&display=swap');
+
+  :root{
+    --canvas:#f8f7f5; --card:#fff; --ink:#1f1a17; --ink-2:#4a3f39; --muted:#6d635c; --faint:#9a8f88;
+    --line:#efe9e4; --line-2:#f6f2ef;
+    /* Ventra Estates accent — terracotta (locked) */
+    --primary:#a5664d; --primary-deep:#6f3f2c; --primary-fg:#fdfbf9; --tint:#f4ebe6;
+    --money:#8f6209; --money-bright:#d99a2b;
+    --over:#c0392f; --over-tint:#fbeceb; --over-ink:#8f251c;
+    --amber:#b7791f; --amber-tint:#fbf1de;
+    --grow:#2f8a58; --grow-tint:#e7f2ec;
+    --fd:'Space Grotesk',system-ui,sans-serif; --fb:'Inter',system-ui,sans-serif; --fs:'Fraunces',Georgia,serif;
+    --r:12px; --r-sm:9px; --r-pill:999px; --shadow:0 1px 2px rgba(31,26,23,.05);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--fb);background:#e6ded8;color:var(--ink);-webkit-font-smoothing:antialiased;padding:46px 0 90px}
+  .num{font-family:var(--fd);font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+  .money{font-family:var(--fd);font-variant-numeric:tabular-nums;color:var(--money);font-weight:500}
+  .serif{font-family:var(--fs)}
+
+  /* ── board chrome ─────────────────────────────────────────────── */
+  .board-head{width:1280px;margin:0 auto 22px}
+  .board-head h1{font-family:var(--fd);font-size:26px;font-weight:600;letter-spacing:-.03em}
+  .board-head p{font-size:14px;color:var(--ink-2);margin-top:8px;max-width:920px;line-height:1.55}
+  .board-head p b{font-weight:600}
+  .squint-label{width:1280px;margin:34px auto 10px;font-size:12px;text-transform:uppercase;letter-spacing:.1em;color:var(--muted);font-weight:600}
+  .squint{width:1280px;margin:0 auto;display:flex;gap:10px}
+  .thumb{width:173px;flex:none;cursor:pointer}
+  .thumb .clip{width:173px;height:116px;overflow:hidden;border-radius:8px;border:1px solid #d8cec7;box-shadow:0 1px 3px rgba(31,26,23,.10);background:#fff}
+  .thumb .clip .z{zoom:.1352;transform-origin:0 0}
+  .thumb .cap{font-size:11.5px;font-weight:600;color:var(--ink-2);margin-top:6px;text-align:center}
+  .frame-wrap{width:1280px;margin:46px auto 0}
+  .frame-cap{display:flex;align-items:baseline;gap:12px;margin:0 2px 10px}
+  .frame-cap .pg{font-family:var(--fd);font-size:17px;font-weight:600;letter-spacing:-.02em}
+  .frame-cap .lm{font-size:12.5px;font-weight:600;color:var(--primary-deep);background:var(--tint);border-radius:var(--r-pill);padding:3px 11px}
+  .frame-cap .lm.new{background:var(--primary);color:#fff}
+  .frame-cap .why{font-size:13px;color:var(--muted)}
+  .frame{box-shadow:0 2px 14px rgba(31,26,23,.11);border-radius:2px}
+
+  /* ── shared app chrome ─────────────────────────────────────── */
+  .app{width:1280px;height:860px;background:var(--canvas);display:grid;grid-template-columns:236px 1fr;overflow:hidden}
+  .rail{background:#fff;border-right:1px solid var(--line);display:flex;flex-direction:column;padding:18px 14px}
+  .brand{display:flex;align-items:center;gap:10px;padding:4px 8px 20px}
+  .brand .mk{width:34px;height:34px;border-radius:9px;background:var(--primary);display:grid;place-items:center;flex:none}
+  .brand .mk svg{width:18px;height:18px}
+  .brand b{font-family:var(--fd);font-weight:600;font-size:14.5px;letter-spacing:-.02em;line-height:1.1;display:block}
+  .brand span{font-size:12px;color:var(--faint);font-weight:500}
+  .nlab{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--faint);font-weight:600;padding:8px 10px 6px}
+  .ni{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:var(--r-sm);color:var(--ink-2);font-size:13.5px;font-weight:500}
+  .ni svg{width:18px;height:18px;stroke:var(--muted);stroke-width:1.8;fill:none;flex:none}
+  .ni .ct{margin-left:auto;font-family:var(--fd);font-size:12px;color:var(--faint);font-weight:500}
+  .ni.on{background:#fff;border:1px solid var(--line);box-shadow:var(--shadow);color:var(--ink);font-weight:600}
+  .ni.on svg{stroke:var(--primary)} .ni.on .ct{color:var(--primary)}
+  .foot{margin-top:auto;padding-top:14px;border-top:1px solid var(--line)}
+  .acct{display:flex;align-items:center;gap:10px;padding:8px;border-radius:var(--r-sm)}
+  .acct .av{width:32px;height:32px;border-radius:8px;background:var(--tint);color:var(--primary-deep);display:grid;place-items:center;font-family:var(--fd);font-weight:600;font-size:12.5px;flex:none}
+  .acct b{font-size:13px;font-weight:600;line-height:1.15;display:block}
+  .acct span{font-size:12px;color:var(--faint)}
+
+  .main{min-width:0;display:flex;flex-direction:column;overflow:hidden}
+  .tb{display:flex;align-items:center;gap:16px;padding:18px 24px 14px;flex:none}
+  .tb h1{font-family:var(--fd);font-size:22px;font-weight:600;letter-spacing:-.03em}
+  .tb .sub{font-size:12.5px;color:var(--muted);margin-top:2px}
+  .tb .sub b{color:var(--ink-2);font-weight:600}
+  .spacer{margin-left:auto}
+  .search{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:9px 12px;width:230px}
+  .search svg{width:15px;height:15px;stroke:var(--faint);stroke-width:2;fill:none}
+  .search .plc{font-size:13px;color:var(--faint)}
+  .btn{display:inline-flex;align-items:center;gap:7px;height:38px;padding:0 15px;border-radius:var(--r-sm);font:inherit;font-size:13px;font-weight:600;border:1px solid #ddd4cd;background:#fff;color:var(--ink-2);white-space:nowrap}
+  .btn svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.1;fill:none}
+  .btn-primary{background:var(--primary);color:var(--primary-fg);border-color:var(--primary)}
+
+  /* thin inline strip (replaces the boxed verdict on non-dashboard pages) */
+  .strip{display:flex;align-items:center;gap:10px;margin:0 24px;padding:9px 14px;border-left:3px solid var(--over);background:var(--over-tint);border-radius:0 8px 8px 0;font-size:13px}
+  .strip.amberv{border-left-color:var(--amber);background:var(--amber-tint)}
+  .strip svg{width:16px;height:16px;stroke:currentColor;stroke-width:2;fill:none;flex:none}
+  .strip b.o{color:var(--over-ink)} .strip .go{margin-left:auto;font-weight:600;color:var(--primary-deep)}
+
+  .pill{display:inline-flex;align-items:center;gap:4px;font-family:var(--fd);font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--r-pill);line-height:1.4}
+  .pill-over{background:var(--over-tint);color:var(--over-ink)} .pill-amber{background:var(--amber-tint);color:#7a4e0a}
+  .pill-grow{background:var(--grow-tint);color:#1c6b41} .pill-terra{background:var(--tint);color:var(--primary-deep)}
+  .pill-neutral{background:#f1eeeb;color:var(--muted)}
+  .tag{font-family:var(--fd);font-size:10.5px;font-weight:600;text-transform:uppercase;letter-spacing:.04em;padding:1px 6px;border-radius:5px;background:#f1eeeb;color:var(--muted)}
+  .tag.sale{background:var(--tint);color:var(--primary-deep)} .tag.rent{background:#eaf0ee;color:#3d6a58}
+  .avt{border-radius:9px;display:grid;place-items:center;font-family:var(--fd);font-weight:600;background:var(--tint);color:var(--primary-deep);flex:none}
+  .card{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+  .chead{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line)}
+  .chead .t{font-family:var(--fd);font-size:14px;font-weight:600;color:var(--ink-2)}
+  .chead .d{font-size:12px;color:var(--muted)} .chead .lk{margin-left:auto;font-size:12.5px;font-weight:600;color:var(--primary-deep)}
+
+  /* ── DASHBOARD (briefing) — the only surface that keeps KPI furniture ── */
+  .body{flex:1;min-height:0;display:flex;flex-direction:column;gap:16px;padding:2px 24px 22px;overflow:hidden}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;flex:none}
+  .kpi{position:relative;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:14px 15px}
+  .kpi .edge{position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0}
+  .kpi.risk .edge{background:var(--over)} .kpi.warn .edge{background:var(--amber)} .kpi.good .edge{background:var(--grow)}
+  .kpi .kl{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted);font-weight:500}
+  .kpi .kl .ki{width:24px;height:24px;border-radius:7px;background:var(--tint);display:grid;place-items:center;flex:none}
+  .kpi .kl .ki svg{width:14px;height:14px;stroke:var(--primary-deep);stroke-width:1.9;fill:none}
+  .kpi .kv{font-family:var(--fd);font-size:26px;font-weight:600;letter-spacing:-.03em;margin-top:9px;line-height:1}
+  .kpi .kv.g{color:var(--money)}
+  .kpi .kf{font-size:11.5px;color:var(--muted);margin-top:8px} .kpi .kf b{color:var(--over-ink)}
+  .split{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .qrow{display:flex;align-items:center;gap:13px;padding:13px 16px;border-bottom:1px solid var(--line-2)}
+  .qrow:last-child{border-bottom:0}
+  .qico{width:36px;height:36px;border-radius:9px;display:grid;place-items:center;flex:none;background:var(--tint)}
+  .qico svg{width:18px;height:18px;stroke:var(--primary-deep);stroke-width:1.9;fill:none}
+  .qico.o{background:var(--over-tint)} .qico.o svg{stroke:var(--over)}
+  .qico.a{background:var(--amber-tint)} .qico.a svg{stroke:var(--amber)}
+  .qtx{min-width:0;flex:1} .qtx .qt{font-size:13.5px;font-weight:600;letter-spacing:-.01em} .qtx .qd{font-size:12px;color:var(--muted);margin-top:2px}
+  .qbtn{flex:none;font-family:var(--fb);font-size:12px;font-weight:600;padding:6px 12px;border-radius:8px;border:1px solid #dcd4cd;background:#fff;color:var(--ink-2)}
+  .mini-pipe{padding:14px 16px;display:flex;flex-direction:column;gap:11px}
+  .mp{display:flex;align-items:center;gap:10px;font-size:13px}
+  .mp .dt{width:8px;height:8px;border-radius:2px;flex:none}
+  .mp .nm{flex:1;color:var(--ink-2)} .mp .ct{font-family:var(--fd);font-weight:600} .mp .mn{font-family:var(--fd);font-weight:600;color:var(--money);width:78px;text-align:right}
+
+  /* ── LISTINGS (visual catalog) ── */
+  .catalog{flex:1;min-height:0;overflow:hidden;padding:2px 24px 22px}
+  .cat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;height:100%}
+  .lcard{background:#fff;border:1px solid var(--line);border-radius:11px;overflow:hidden;display:flex;flex-direction:column;box-shadow:var(--shadow);position:relative}
+  .limg{height:58%;position:relative;overflow:hidden}
+  .limg svg{width:100%;height:100%;display:block}
+  .limg .flag{position:absolute;top:10px;left:10px}
+  .limg .fav{position:absolute;top:9px;right:9px;width:26px;height:26px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center}
+  .limg .fav svg{width:13px;height:13px;stroke:var(--primary);stroke-width:2;fill:none}
+  .lmeta{padding:11px 13px 12px;display:flex;flex-direction:column;gap:3px}
+  .lmeta .pr{font-family:var(--fd);font-weight:600;font-size:16px;color:var(--money);letter-spacing:-.02em}
+  .lmeta .ad{font-size:12.5px;font-weight:600;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .lmeta .fx{display:flex;align-items:center;gap:10px;font-size:11.5px;color:var(--muted);margin-top:2px}
+  .lmeta .fx svg{width:12px;height:12px;stroke:var(--faint);stroke-width:2;fill:none;vertical-align:-1px;margin-right:2px}
+  .lmeta .st{display:flex;align-items:center;gap:8px;margin-top:7px;font-size:11px;color:var(--faint);border-top:1px solid var(--line-2);padding-top:8px}
+  .lmeta .st b{color:var(--ink-2)}
+
+  /* ── DEALS (pipeline) ── */
+  .board3{flex:1;min-height:0;display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:2px 24px 22px}
+  .col{display:flex;flex-direction:column;min-height:0;background:#fbfaf9;border:1px solid var(--line);border-radius:var(--r)}
+  .col-h{display:flex;align-items:center;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex:none}
+  .col-h .cdot{width:8px;height:8px;border-radius:50%;flex:none}
+  .col-h .cname{font-family:var(--fd);font-size:12.5px;font-weight:600;color:var(--ink-2)}
+  .col-h .cct{font-family:var(--fd);font-size:11px;font-weight:600;color:var(--faint);background:#fff;border:1px solid var(--line);border-radius:999px;padding:1px 7px}
+  .col-h .cmn{margin-left:auto;font-family:var(--fd);font-size:12px;font-weight:600;color:var(--money)}
+  .stack{flex:1;min-height:0;overflow:hidden;padding:10px;display:flex;flex-direction:column;gap:9px}
+  .dc{background:#fff;border:1px solid var(--line);border-radius:9px;padding:10px 11px;box-shadow:var(--shadow)}
+  .dc.hot{border-left:3px solid var(--over)}
+  .dc .a1{display:flex;align-items:center;gap:8px}
+  .dc .a1 .avt{width:26px;height:26px;font-size:10px}
+  .dc .a1 .nm{font-size:12.5px;font-weight:600;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dc .a1 .age{margin-left:auto;font-family:var(--fd);font-size:11px;font-weight:600;color:var(--faint)}
+  .dc .a1 .age.h{color:var(--over)}
+  .dc .prop{font-size:11.5px;color:var(--muted);margin-top:6px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .dc .f{display:flex;align-items:center;justify-content:space-between;margin-top:8px;padding-top:7px;border-top:1px solid var(--line-2)}
+  .dc .f .mn{font-family:var(--fd);font-size:13px;font-weight:600;color:var(--money)}
+  .more{margin-top:auto;text-align:center;font-size:12px;font-weight:600;color:var(--primary-deep);padding:7px}
+
+  /* ── VIEWINGS (schedule — NET-NEW landmark) ── */
+  .sched{flex:1;min-height:0;display:grid;grid-template-columns:1fr 250px;gap:16px;padding:2px 24px 22px}
+  .day{background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column;overflow:hidden}
+  .day-h{display:flex;align-items:center;gap:12px;padding:13px 16px;border-bottom:1px solid var(--line)}
+  .day-h .t{font-family:var(--fd);font-size:14px;font-weight:600}
+  .day-h .wk{margin-left:auto;display:flex;gap:5px}
+  .day-h .wk .d{width:34px;text-align:center;font-family:var(--fd);font-size:11px;font-weight:600;color:var(--faint);padding:5px 0;border-radius:7px}
+  .day-h .wk .d.on{background:var(--tint);color:var(--primary-deep)}
+  .day-h .wk .d small{display:block;font-size:9px;font-weight:500;color:var(--faint);margin-bottom:1px}
+  .timeline{flex:1;min-height:0;overflow:hidden;position:relative;padding:6px 0}
+  .slot{display:flex;gap:14px;padding:0 16px;position:relative;height:74px}
+  .slot .hr{width:44px;flex:none;font-family:var(--fd);font-size:11px;font-weight:600;color:var(--faint);padding-top:2px}
+  .slot .track{flex:1;border-top:1px solid var(--line-2);position:relative}
+  .vw{position:absolute;left:6px;right:6px;top:5px;border-radius:9px;padding:8px 11px;border-left:3px solid var(--primary)}
+  .vw.terra{background:var(--tint)} .vw.grow{background:var(--grow-tint);border-left-color:var(--grow)} .vw.amber{background:var(--amber-tint);border-left-color:var(--amber)}
+  .vw .vt{display:flex;align-items:center;gap:7px}
+  .vw .vt .tm{font-family:var(--fd);font-size:11.5px;font-weight:600;color:var(--ink)}
+  .vw .vt .pill{margin-left:auto}
+  .vw .vp{font-size:12.5px;font-weight:600;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .vw .vc{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .side{display:flex;flex-direction:column;gap:16px}
+  .side .card{padding:0}
+  .req{padding:11px 14px;border-bottom:1px solid var(--line-2);display:flex;align-items:center;gap:10px}
+  .req:last-child{border-bottom:0}
+  .req .avt{width:30px;height:30px;font-size:11px}
+  .req .rq{flex:1;min-width:0} .req .rq .n{font-size:12.5px;font-weight:600} .req .rq .p{font-size:11px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .req .rt{font-family:var(--fd);font-size:11px;font-weight:600;color:var(--faint)}
+
+  /* ── CLIENTS (directory) ── */
+  .roster{flex:1;min-height:0;overflow:hidden;margin:2px 24px 22px;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);display:flex;flex-direction:column}
+  .sband{display:flex;align-items:center;gap:8px;padding:11px 18px 9px;border-bottom:1px solid var(--line);background:var(--line-2)}
+  .sband .dt{width:8px;height:8px;border-radius:50%;flex:none} .sband .lb{font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--faint)} .sband .tot{margin-left:auto;font-family:var(--fd);font-weight:600;font-size:12.5px}
+  .crow{display:flex;align-items:center;gap:14px;padding:11px 18px;border-bottom:1px solid var(--line-2)}
+  .crow:last-child{border-bottom:0}
+  .crow .avt{width:38px;height:38px;font-size:13px}
+  .crow .who{min-width:0;flex:1}
+  .crow .who .n{font-family:var(--fd);font-size:14px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .crow .who .m{font-size:12px;color:var(--muted);margin-top:2px}
+  .crow .fig{display:flex;align-items:center;gap:20px}
+  .crow .fig .cl{display:flex;flex-direction:column;align-items:flex-end;min-width:96px}
+  .crow .fig .cl .l{font-size:10px;text-transform:uppercase;letter-spacing:.04em;color:var(--faint);font-weight:600}
+  .crow .fig .cl .v{font-family:var(--fd);font-size:13.5px;font-weight:600}
+  .crow .fig .cl .v.g{color:var(--money)}
+  .crow .fig .btn{height:30px;padding:0 12px;font-size:12px}
+
+  /* ── INSIGHTS / CMA (ledger) ── */
+  .cma{flex:1;min-height:0;display:flex;flex-direction:column;gap:14px;padding:2px 24px 22px}
+  .mast{flex:none;display:grid;grid-template-columns:1fr auto;gap:22px;align-items:center;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:16px 20px}
+  .mast .l{font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--faint);font-weight:600}
+  .mast .big{font-family:var(--fd);font-size:32px;font-weight:600;color:var(--money);letter-spacing:-.02em;line-height:1;margin-top:5px}
+  .mast .s{font-size:12.5px;color:var(--muted);margin-top:5px} .mast .s b{color:var(--grow)}
+  .spark{width:280px;height:60px}
+  .ledger{flex:1;min-height:0;background:#fff;border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  thead th{text-align:left;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--faint);font-weight:600;padding:11px 16px;border-bottom:1px solid var(--line);background:#fbfaf9}
+  thead th.r{text-align:right}
+  td{padding:0 16px;height:46px;border-bottom:1px solid var(--line-2);vertical-align:middle} td.r{text-align:right}
+  tr:last-child td{border-bottom:0}
+  .cell-ad{font-weight:600;color:var(--ink)} .dt2{font-family:var(--fd);color:var(--muted);font-size:12.5px} .mn{font-family:var(--fd);font-weight:600;color:var(--money)} .mn.plain{color:var(--ink-2)}
+  .subj td{background:var(--tint)} .subj .cell-ad{color:var(--primary-deep)}
+
+  /* ── SETTINGS (calm forms) ── */
+  .work{flex:1;min-height:0;display:grid;grid-template-columns:57fr 43fr;gap:20px;padding:14px 24px 22px;overflow:hidden}
+  .cfgline{flex:none;display:flex;align-items:center;gap:9px;padding:2px 0 8px;font-size:13px;color:var(--grow);font-weight:500}
+  .cfgline svg{width:15px;height:15px;stroke:var(--grow);stroke-width:2.2;fill:none} .cfgline b{color:var(--ink-2);font-weight:600}
+  .colf{display:flex;flex-direction:column;gap:18px;min-height:0}
+  .frm{padding:4px 4px 6px}
+  .fr{display:flex;align-items:center;gap:16px;padding:12px 14px;border-bottom:1px solid var(--line-2)} .fr:last-child{border-bottom:0}
+  .fr .k{width:130px;flex:none;font-size:12.5px;color:var(--muted);font-weight:500}
+  .fr .v{flex:1;font-size:13.5px;color:var(--ink);font-weight:500}
+  .fr .sel{display:inline-flex;align-items:center;justify-content:space-between;gap:10px;min-width:200px;border:1px solid #dcd4cd;border-radius:8px;background:#fff;padding:7px 11px;font-size:13px}
+  .fr .sel svg{width:13px;height:13px;stroke:var(--faint);stroke-width:2.2;fill:none}
+  .rl{display:flex;align-items:center;gap:12px;padding:12px 14px;border-bottom:1px solid var(--line-2)} .rl:last-child{border-bottom:0}
+  .rl .ic{width:32px;height:32px;border-radius:8px;background:var(--tint);display:grid;place-items:center;flex:none} .rl .ic svg{width:16px;height:16px;stroke:var(--primary-deep);stroke-width:1.9;fill:none}
+  .rl .ic.off{background:#f1eeeb} .rl .ic.off svg{stroke:var(--faint)}
+  .rl .rm{flex:1} .rl .rm .n{font-size:13px;font-weight:600} .rl .rm .s{font-size:11.5px;color:var(--muted);margin-top:1px}
+  .tog{width:36px;height:21px;border-radius:999px;background:var(--grow);position:relative;flex:none} .tog::after{content:"";position:absolute;top:2px;left:17px;width:17px;height:17px;border-radius:50%;background:#fff}
+  .tog.o{background:#d9d1ca} .tog.o::after{left:2px}
+  .mem{display:flex;align-items:center;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line-2)} .mem:last-child{border-bottom:0}
+  .mem .avt{width:32px;height:32px;font-size:11px} .mem .mm{flex:1} .mem .mm .n{font-size:13px;font-weight:600} .mem .mm .e{font-family:var(--fd);font-size:11px;color:var(--faint);margin-top:1px}
+</style>
+</head>
+<body>
+
+<div class="board-head">
+  <h1>Ventra Estates — wayfinding board (operator console)</h1>
+  <p><b>The landmark system, applied to Estates.</b> Same principle proven on Ventra Launchpad: one design
+  language (terracotta accent · locked colour semantics · white cards · hairlines), but each console
+  surface takes <b>the natural shape of its content</b>. Only the Dashboard keeps KPI furniture; every
+  other page folds its figures into the toolbar + a thin strip and lets its landmark own the screen.
+  <b>Estates adds the one net-new form the system didn't have: the Schedule</b> (for viewings). Data below
+  is a realistic brokerage — <b>Marlowe &amp; Finch</b>, agent Priya Anand.</p>
+</div>
+
+<div class="squint-label">The squint test — can you tell which surface you're on without reading?</div>
+<div class="squint" id="squint"></div>
+
+<!-- ═══════════ 1 · DASHBOARD — briefing ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Dashboard</span><span class="lm">Briefing</span><span class="why">the only surface that keeps KPI cards — the day at a glance</span></div>
+  <div class="frame"><div class="app" data-page="Dashboard">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/><path d="M4 19h16"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Good morning, Priya</h1><div class="sub"><b>Marlowe &amp; Finch</b> · Tuesday, 15 July</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search listings, clients…</span></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New listing</button>
+      </div>
+      <div class="body">
+        <div class="strip"><svg viewBox="0 0 24 24"><path d="M12 9v4M12 17h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6A2 2 0 0022 18L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span><b class="o">3 viewings today</b> and an offer on Ashcombe Rise expiring at 5pm — respond first</span><span class="go">Open the offer →</span></div>
+        <div class="kpis">
+          <div class="kpi warn"><span class="edge"></span><div class="kl"><span class="ki"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg></span>Viewings today</div><div class="kv">3</div><div class="kf">next at 10:30 · 2 to confirm</div></div>
+          <div class="kpi risk"><span class="edge"></span><div class="kl"><span class="ki"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg></span>Offers to action</div><div class="kv">2</div><div class="kf"><b>1 expires 5pm today</b></div></div>
+          <div class="kpi good"><span class="edge"></span><div class="kl"><span class="ki"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 7-8"/></svg></span>Pipeline value</div><div class="kv g">£2.14m</div><div class="kf">across 11 live deals</div></div>
+          <div class="kpi"><span class="edge"></span><div class="kl"><span class="ki"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></span>New enquiries</div><div class="kv">7</div><div class="kf">5 unread · last 20m ago</div></div>
+        </div>
+        <div class="split">
+          <div class="card" style="display:flex;flex-direction:column">
+            <div class="chead"><div class="t">Needs you today</div><div class="d">4 things</div><span class="lk">View all</span></div>
+            <div style="flex:1">
+              <div class="qrow"><div class="qico o"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg></div><div class="qtx"><div class="qt">Offer on 14 Ashcombe Rise <span class="pill pill-over">expires 5pm</span></div><div class="qd">£665,000 from the Okonkwos · £20k under asking</div></div><button class="qbtn">Respond</button></div>
+              <div class="qrow"><div class="qico a"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg></div><div class="qtx"><div class="qt">2 viewings to confirm <span class="pill pill-amber">today</span></div><div class="qd">Weaver's Court 2pm · Priory Gardens 4:30pm</div></div><button class="qbtn">Confirm</button></div>
+              <div class="qrow"><div class="qico"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18"/></svg></div><div class="qtx"><div class="qt">5 unread enquiries</div><div class="qd">3 on Ashcombe Rise · reply within the hour</div></div><button class="qbtn">Reply</button></div>
+              <div class="qrow"><div class="qico"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg></div><div class="qtx"><div class="qt">Flat 3 Weaver's Court · 62 days on market</div><div class="qd">Below-average interest — consider a price review</div></div><button class="qbtn">Review</button></div>
+            </div>
+          </div>
+          <div class="card" style="display:flex;flex-direction:column">
+            <div class="chead"><div class="t">Your pipeline</div><div class="d">by stage</div><span class="lk">Open Deals</span></div>
+            <div class="mini-pipe">
+              <div class="mp"><span class="dt" style="background:var(--primary)"></span><span class="nm">Enquiry</span><span class="ct">7</span><span class="mn">£1.9m</span></div>
+              <div class="mp"><span class="dt" style="background:var(--amber)"></span><span class="nm">Viewing booked</span><span class="ct">4</span><span class="mn">£1.4m</span></div>
+              <div class="mp"><span class="dt" style="background:var(--over)"></span><span class="nm">Offer in</span><span class="ct">2</span><span class="mn">£1.29m</span></div>
+              <div class="mp"><span class="dt" style="background:#8a6b4a"></span><span class="nm">Under offer</span><span class="ct">3</span><span class="mn">£1.05m</span></div>
+              <div class="mp"><span class="dt" style="background:var(--grow)"></span><span class="nm">Completed · this month</span><span class="ct">2</span><span class="mn">£840k</span></div>
+              <div style="border-top:1px solid var(--line);margin-top:4px;padding-top:11px;display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Avg. days to offer</span><span class="num" style="font-weight:600">34</span></div>
+              <div style="display:flex;justify-content:space-between;font-size:13px"><span style="color:var(--muted)">Fall-through rate</span><span class="num" style="font-weight:600">12%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 2 · LISTINGS — visual catalog ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Listings</span><span class="lm">Visual catalog</span><span class="why">properties are physical places — photography is the texture</span></div>
+  <div class="frame"><div class="app" data-page="Listings">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Listings</h1><div class="sub"><b>18 live</b> · 3 under offer · <b>£11.4m</b> total value</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search listings…</span></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New listing</button>
+      </div>
+      <div class="catalog">
+        <div class="cat-grid">
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#cdd6cf"/><rect y="70" width="200" height="46" fill="#b7c2ba"/><path d="M30 70l40-30 40 30z" fill="#8a9a8f"/><rect x="42" y="60" width="56" height="30" fill="#e8e3db"/><rect x="120" y="50" width="52" height="40" fill="#d7cfc4"/><rect x="128" y="58" width="14" height="14" fill="#a5664d"/><rect x="150" y="58" width="14" height="14" fill="#a5664d"/></svg><span class="flag pill pill-over">New</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£685,000</div><div class="ad">14 Ashcombe Rise</div><div class="fx"><span><svg viewBox="0 0 24 24"><path d="M3 11v6M21 11v6M3 14h18M6 11V8a2 2 0 012-2h8a2 2 0 012 2v3"/></svg>4 bed</span><span>2 bath</span><span>1,840 sqft</span></div><div class="st">Detached · <b>3 viewings booked</b> · <b>1 offer</b></div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#d3cbc4"/><rect x="40" y="20" width="120" height="96" fill="#bcae9f"/><rect x="52" y="34" width="24" height="24" fill="#e9e3d9"/><rect x="88" y="34" width="24" height="24" fill="#e9e3d9"/><rect x="124" y="34" width="24" height="24" fill="#e9e3d9"/><rect x="52" y="70" width="24" height="24" fill="#e9e3d9"/><rect x="124" y="70" width="24" height="24" fill="#e9e3d9"/><rect x="88" y="76" width="24" height="40" fill="#6f3f2c"/></svg><span class="flag pill pill-terra">Sale</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£320,000</div><div class="ad">Flat 3, Weaver's Court</div><div class="fx"><span>2 bed</span><span>1 bath</span><span>720 sqft</span></div><div class="st">Apartment · <b class="num" style="color:var(--amber)">62 days</b> on market</div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#c8d0d6"/><rect y="72" width="200" height="44" fill="#adb8bf"/><rect x="30" y="44" width="60" height="46" fill="#dcd3c8"/><rect x="96" y="34" width="74" height="56" fill="#cfc4b6"/><rect x="106" y="44" width="18" height="18" fill="#8fa0ab"/><rect x="140" y="44" width="18" height="18" fill="#8fa0ab"/><path d="M96 34l37-16 37 16z" fill="#8a6b4a"/></svg><span class="flag pill pill-amber">Under offer</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£512,000</div><div class="ad">7 Priory Gardens</div><div class="fx"><span>3 bed</span><span>2 bath</span><span>1,320 sqft</span></div><div class="st">Semi-detached · <b style="color:var(--amber)">offer accepted</b></div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#d8d2c9"/><rect x="34" y="26" width="132" height="90" fill="#c3b6a4"/><rect x="46" y="40" width="20" height="28" fill="#efe9df"/><rect x="90" y="40" width="20" height="28" fill="#efe9df"/><rect x="134" y="40" width="20" height="28" fill="#efe9df"/><rect x="86" y="82" width="28" height="34" fill="#6f3f2c"/></svg><span class="flag pill pill-terra">Sale</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£845,000</div><div class="ad">The Old Rectory, Elmswick</div><div class="fx"><span>5 bed</span><span>3 bath</span><span>2,760 sqft</span></div><div class="st">Detached · <b>2 viewings this week</b></div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#d0c8d2"/><rect x="46" y="14" width="108" height="102" fill="#a99bb0"/><rect x="58" y="28" width="18" height="18" fill="#ece6f0"/><rect x="92" y="28" width="18" height="18" fill="#ece6f0"/><rect x="126" y="28" width="18" height="18" fill="#ece6f0"/><rect x="58" y="60" width="18" height="18" fill="#ece6f0"/><rect x="126" y="60" width="18" height="18" fill="#ece6f0"/><rect x="90" y="88" width="22" height="28" fill="#5a4b62"/></svg><span class="flag pill pill-terra">Rent</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£1,650<span style="font-size:11px;color:var(--muted);font-weight:500"> /mo</span></div><div class="ad">12b Canal Wharf</div><div class="fx"><span>1 bed</span><span>1 bath</span><span>540 sqft</span></div><div class="st tag rent" style="align-self:flex-start">To let</div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#cdd3c9"/><rect y="74" width="200" height="42" fill="#b0b9a9"/><rect x="36" y="46" width="128" height="44" fill="#d4c9bb"/><rect x="48" y="56" width="22" height="24" fill="#efe9df"/><rect x="130" y="56" width="22" height="24" fill="#efe9df"/><path d="M36 46l64-22 64 22z" fill="#8a6b4a"/><rect x="88" y="66" width="24" height="24" fill="#6f3f2c"/></svg><span class="flag pill pill-grow">Featured</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£729,950</div><div class="ad">Willow Bank, Harefield Lane</div><div class="fx"><span>4 bed</span><span>3 bath</span><span>2,100 sqft</span></div><div class="st">Detached · <b>18 saves</b> this week</div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#d6cabf"/><rect x="42" y="30" width="116" height="86" fill="#c0a98f"/><rect x="54" y="42" width="26" height="22" fill="#f0e8dc"/><rect x="120" y="42" width="26" height="22" fill="#f0e8dc"/><rect x="86" y="80" width="28" height="36" fill="#5c3a28"/></svg><span class="flag pill pill-terra">Sale</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£398,000</div><div class="ad">22 Sackville Terrace</div><div class="fx"><span>3 bed</span><span>1 bath</span><span>1,060 sqft</span></div><div class="st">Terraced · listed 6 days ago</div></div>
+          </div>
+          <div class="lcard">
+            <div class="limg"><svg viewBox="0 0 200 116" preserveAspectRatio="xMidYMid slice"><rect width="200" height="116" fill="#ccc6cf"/><rect x="50" y="18" width="100" height="98" fill="#9f92ad"/><rect x="62" y="30" width="16" height="16" fill="#e8e2ee"/><rect x="92" y="30" width="16" height="16" fill="#e8e2ee"/><rect x="122" y="30" width="16" height="16" fill="#e8e2ee"/><rect x="62" y="58" width="16" height="16" fill="#e8e2ee"/><rect x="122" y="58" width="16" height="16" fill="#e8e2ee"/><rect x="92" y="86" width="20" height="30" fill="#55475f"/></svg><span class="flag pill pill-neutral">Draft</span><span class="fav"><svg viewBox="0 0 24 24"><path d="M12 21C7 17 3 13 3 8.5A4.5 4.5 0 0112 6a4.5 4.5 0 019 2.5C21 13 17 17 12 21z"/></svg></span></div>
+            <div class="lmeta"><div class="pr">£1.20m</div><div class="ad">Penthouse, One Regent Quay</div><div class="fx"><span>3 bed</span><span>3 bath</span><span>2,240 sqft</span></div><div class="st tag" style="align-self:flex-start">Not published · photos pending</div></div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 3 · DEALS — pipeline ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Deals</span><span class="lm">Pipeline</span><span class="why">a transaction moves through stages — enquiry to completion, left to right</span></div>
+  <div class="frame"><div class="app" data-page="Deals">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Deals</h1><div class="sub">11 live · <b>£2.14m</b> pipeline · <b class="num" style="color:var(--over-ink)">1 offer expiring today</b></div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search deals…</span></div>
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>This month</button>
+      </div>
+      <div style="padding:2px 0 12px"><div class="strip"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span>The <b class="o">Okonkwo offer (£665k)</b> on 14 Ashcombe Rise expires at <b class="o">5:00pm</b> — accept, counter, or decline</span><span class="go">Respond →</span></div></div>
+      <div class="board3">
+        <section class="col">
+          <div class="col-h"><span class="cdot" style="background:var(--primary)"></span><span class="cname">Enquiry</span><span class="cct">7</span><span class="cmn">£1.9m</span></div>
+          <div class="stack">
+            <div class="dc"><div class="a1"><div class="avt">MB</div><span class="nm">Marcus Bell</span><span class="age">2h</span></div><div class="prop">Willow Bank · £729,950</div><div class="f"><span class="tag">Buyer · cash</span><span class="mn">£730k</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">SF</div><span class="nm">Sofia Ferreira</span><span class="age">5h</span></div><div class="prop">One Regent Quay · £1.20m</div><div class="f"><span class="tag">Buyer · mortgage</span><span class="mn">£1.2m</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">TH</div><span class="nm">The Hargreaves</span><span class="age">1d</span></div><div class="prop">Elmswick · £845,000</div><div class="f"><span class="tag">Chain</span><span class="mn">£845k</span></div></div>
+            <div class="more">+4 more enquiries</div>
+          </div>
+        </section>
+        <section class="col">
+          <div class="col-h"><span class="cdot" style="background:var(--amber)"></span><span class="cname">Viewing booked</span><span class="cct">4</span><span class="cmn">£1.4m</span></div>
+          <div class="stack">
+            <div class="dc"><div class="a1"><div class="avt">JD</div><span class="nm">Jenna &amp; Dan</span><span class="age">tmrw</span></div><div class="prop">7 Priory Gardens · £512k</div><div class="f"><span class="tag">2nd viewing</span><span class="mn">£512k</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">RP</div><span class="nm">Rahul Patel</span><span class="age">Thu</span></div><div class="prop">Sackville Terrace · £398k</div><div class="f"><span class="tag">1st viewing</span><span class="mn">£398k</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">LG</div><span class="nm">Lena Grant</span><span class="age">Fri</span></div><div class="prop">Ashcombe Rise · £685k</div><div class="f"><span class="tag">2nd viewing</span><span class="mn">£685k</span></div></div>
+            <div class="more">+1 more</div>
+          </div>
+        </section>
+        <section class="col">
+          <div class="col-h"><span class="cdot" style="background:var(--over)"></span><span class="cname">Offer in</span><span class="cct">2</span><span class="cmn over" style="color:var(--over-ink)">action</span></div>
+          <div class="stack">
+            <div class="dc hot"><div class="a1"><div class="avt">TO</div><span class="nm">The Okonkwos</span><span class="age h">5pm</span></div><div class="prop">14 Ashcombe Rise · £685k ask</div><div class="f"><span class="pill pill-over">£20k under</span><span class="mn">£665k</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">AK</div><span class="nm">Amara Kelly</span><span class="age">2d</span></div><div class="prop">Canal Wharf · let</div><div class="f"><span class="tag">At asking</span><span class="mn">£1,650</span></div></div>
+          </div>
+        </section>
+        <section class="col">
+          <div class="col-h"><span class="cdot" style="background:#8a6b4a"></span><span class="cname">Under offer</span><span class="cct">3</span><span class="cmn">£1.05m</span></div>
+          <div class="stack">
+            <div class="dc"><div class="a1"><div class="avt">JD</div><span class="nm">Jenna &amp; Dan</span><span class="age">day 14</span></div><div class="prop">Priory Gardens · surveys</div><div class="f"><span class="pill pill-grow">Progressing</span><span class="mn">£505k</span></div></div>
+            <div class="dc"><div class="a1"><div class="avt">NW</div><span class="nm">N. Whitfield</span><span class="age">day 31</span></div><div class="prop">Harefield Lane · legals</div><div class="f"><span class="pill pill-amber">Chain delay</span><span class="mn">£548k</span></div></div>
+            <div class="more">+1 completing Fri · £840k done this mo.</div>
+          </div>
+        </section>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 4 · VIEWINGS — schedule (NET-NEW) ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Viewings</span><span class="lm new">Schedule · NET-NEW form</span><span class="why">viewings are scheduled time — a day timeline, the 8th landmark the system gains here</span></div>
+  <div class="frame"><div class="app" data-page="Viewings">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Viewings</h1><div class="sub"><b>3 today</b> · 2 to confirm · next at 10:30</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search viewings…</span></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Book viewing</button>
+      </div>
+      <div class="sched">
+        <div class="day">
+          <div class="day-h"><div class="t">Tuesday 15 July</div>
+            <div class="wk"><span class="d"><small>M</small>14</span><span class="d on"><small>T</small>15</span><span class="d"><small>W</small>16</span><span class="d"><small>T</small>17</span><span class="d"><small>F</small>18</span></div>
+          </div>
+          <div class="timeline">
+            <div class="slot"><div class="hr">10:00</div><div class="track"><div class="vw terra"><div class="vt"><span class="tm">10:30 – 11:00</span><span class="pill pill-grow">Confirmed</span></div><div class="vp">14 Ashcombe Rise</div><div class="vc">Lena Grant · 2nd viewing · £685,000</div></div></div></div>
+            <div class="slot"><div class="hr">12:00</div><div class="track"></div></div>
+            <div class="slot"><div class="hr">14:00</div><div class="track"><div class="vw amber"><div class="vt"><span class="tm">14:00 – 14:30</span><span class="pill pill-amber">To confirm</span></div><div class="vp">Flat 3, Weaver's Court</div><div class="vc">Rahul Patel · 1st viewing · £320,000</div></div></div></div>
+            <div class="slot"><div class="hr">16:00</div><div class="track"><div class="vw amber"><div class="vt"><span class="tm">16:30 – 17:00</span><span class="pill pill-amber">To confirm</span></div><div class="vp">7 Priory Gardens</div><div class="vc">Jenna &amp; Dan · 2nd viewing · £512,000</div></div></div></div>
+            <div class="slot"><div class="hr">18:00</div><div class="track"></div></div>
+          </div>
+        </div>
+        <div class="side">
+          <div class="card"><div class="chead"><div class="t">Requests</div><div class="d">3 pending</div></div>
+            <div class="req"><div class="avt">MB</div><div class="rq"><div class="n">Marcus Bell</div><div class="p">Willow Bank · asked for Thu</div></div><span class="rt">new</span></div>
+            <div class="req"><div class="avt">SF</div><div class="rq"><div class="n">Sofia Ferreira</div><div class="p">One Regent Quay · weekend</div></div><span class="rt">2h</span></div>
+            <div class="req"><div class="avt">TH</div><div class="rq"><div class="n">The Hargreaves</div><div class="p">Elmswick · flexible</div></div><span class="rt">1d</span></div>
+          </div>
+          <div class="card"><div class="chead"><div class="t">This week</div></div>
+            <div class="mini-pipe" style="padding:12px 14px;gap:9px">
+              <div class="mp"><span class="dt" style="background:var(--grow)"></span><span class="nm">Confirmed</span><span class="ct">4</span></div>
+              <div class="mp"><span class="dt" style="background:var(--amber)"></span><span class="nm">To confirm</span><span class="ct">2</span></div>
+              <div class="mp"><span class="dt" style="background:var(--faint)"></span><span class="nm">Open-house Sat</span><span class="ct">1</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 5 · CLIENTS — directory ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Clients</span><span class="lm">Directory</span><span class="why">buyers &amp; sellers are people — avatar-forward rows grouped by stage</span></div>
+  <div class="frame"><div class="app" data-page="Clients">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Clients</h1><div class="sub"><b>94 contacts</b> · 63 buyers / 31 sellers · <b>12</b> active this week</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search clients…</span></div>
+        <button class="btn btn-primary"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>Add client</button>
+      </div>
+      <div style="padding:2px 0 12px"><div class="strip amberv"><svg viewBox="0 0 24 24"><path d="M12 8v5M12 16h.01M10.3 3.9L2 18a2 2 0 001.7 3h16.6A2 2 0 0022 18L13.7 3.9a2 2 0 00-3.4 0z"/></svg><span><b style="color:#7a4e0a">4 hot buyers</b> haven't been contacted in 7+ days — follow up before they cool</span><span class="go">Call list →</span></div></div>
+      <div class="roster">
+        <div class="sband"><span class="dt" style="background:var(--over)"></span><span class="lb">Hot · ready to offer</span><span class="tot" style="color:var(--over-ink)">3 buyers</span></div>
+        <div class="crow"><div class="avt" style="background:#ece1da;color:#7d5340">TO</div><div class="who"><div class="n">The Okonkwos <span class="tag">Buyer · cash</span> <span class="pill pill-over">offer in</span></div><div class="m">14 Ashcombe Rise · viewed twice · budget to £700k</div></div><div class="fig"><div class="cl"><span class="l">Offer</span><span class="v g">£665,000</span></div><button class="btn">Call</button></div></div>
+        <div class="crow"><div class="avt" style="background:#e7eef0;color:#3d6a70">LG</div><div class="who"><div class="n">Lena Grant <span class="tag">Buyer · mortgage AIP</span> <span class="pill pill-amber">2nd viewing</span></div><div class="m">Ashcombe Rise · viewing Fri · chain-free</div></div><div class="fig"><div class="cl"><span class="l">Budget</span><span class="v g">£700,000</span></div><button class="btn">Call</button></div></div>
+        <div class="crow"><div class="avt" style="background:#eae3f2;color:#5b4a7d">MB</div><div class="who"><div class="n">Marcus Bell <span class="tag">Buyer · cash</span></div><div class="m">Enquired Willow Bank · 2h ago · relocating</div></div><div class="fig"><div class="cl"><span class="l">Budget</span><span class="v g">£750,000</span></div><button class="btn">Call</button></div></div>
+        <div class="sband"><span class="dt" style="background:var(--primary)"></span><span class="lb">Sellers · on the market</span><span class="tot">£3.1m listed</span></div>
+        <div class="crow"><div class="avt" style="background:#f0e8dc;color:#7d5b3a">RW</div><div class="who"><div class="n">Robert Ashcombe <span class="tag sale">Seller</span></div><div class="m">14 Ashcombe Rise · £685k · offer to review today</div></div><div class="fig"><div class="cl"><span class="l">Instructed</span><span class="v">42 days</span></div><button class="btn">Update</button></div></div>
+        <div class="crow"><div class="avt" style="background:#e9f2ea;color:#44704c">MW</div><div class="who"><div class="n">Margaret Weaver <span class="tag sale">Seller</span> <span class="pill pill-amber">price review</span></div><div class="m">Flat 3 Weaver's Court · £320k · 62 days, low interest</div></div><div class="fig"><div class="cl"><span class="l">Instructed</span><span class="v">62 days</span></div><button class="btn">Update</button></div></div>
+        <div class="sband"><span class="dt" style="background:var(--faint)"></span><span class="lb">Recently active</span><span class="tot muted" style="color:var(--faint)">last 48h</span></div>
+        <div class="crow"><div class="avt" style="background:#f0e6e6;color:#7d474f">SF</div><div class="who"><div class="n">Sofia Ferreira <span class="tag">Buyer</span></div><div class="m">Saved One Regent Quay · booked a weekend viewing</div></div><div class="fig"><div class="cl"><span class="l">Budget</span><span class="v g">£1.25m</span></div><button class="btn">View</button></div></div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 6 · INSIGHTS — ledger ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Insights</span><span class="lm">Ledger</span><span class="why">market analysis is money + comps — a dense table under a trend</span></div>
+  <div class="frame"><div class="app" data-page="Insights">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Insights</h1><div class="sub">Comparable market analysis · <b>14 Ashcombe Rise</b> · SW area</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Change subject property…</span></div>
+        <button class="btn"><svg viewBox="0 0 24 24"><path d="M4 4h16v4H4zM4 12h10M4 16h10M4 20h6"/></svg>Export CMA</button>
+      </div>
+      <div class="cma">
+        <div class="mast">
+          <div><div class="l">Suggested asking · Ashcombe Rise</div><div class="big">£672,000</div><div class="s"><b>+6.4% vs the area's 12-mo median</b> · £365/sqft · 4 comps within ½ mile</div></div>
+          <svg class="spark" viewBox="0 0 280 60" preserveAspectRatio="none"><defs><linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#8f6209" stop-opacity=".16"/><stop offset="1" stop-color="#8f6209" stop-opacity="0"/></linearGradient></defs><path d="M0,48 L40,44 L80,46 L120,38 L160,34 L200,26 L240,22 L280,16 L280,60 L0,60Z" fill="url(#g)"/><path d="M0,48 L40,44 L80,46 L120,38 L160,34 L200,26 L240,22 L280,16" fill="none" stroke="#8f6209" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        </div>
+        <div class="ledger">
+          <table>
+            <thead><tr><th>Property</th><th>Sold / listed</th><th class="r">£/sqft</th><th class="r">Beds</th><th class="r">Days</th><th class="r">Price</th><th>Status</th></tr></thead>
+            <tbody>
+              <tr class="subj"><td class="cell-ad">14 Ashcombe Rise <span class="tag sale">subject</span></td><td class="dt2">listed 6 Jul</td><td class="r num">£372</td><td class="r num">4</td><td class="r num">9</td><td class="r mn">£685,000</td><td><span class="pill pill-terra">Live</span></td></tr>
+              <tr><td class="cell-ad">9 Ashcombe Rise</td><td class="dt2">sold 2 May</td><td class="r num">£368</td><td class="r num">4</td><td class="r num">28</td><td class="r mn">£671,000</td><td><span class="pill pill-grow">Sold</span></td></tr>
+              <tr><td class="cell-ad">The Old Rectory, Elmswick</td><td class="dt2">listed 1 Jul</td><td class="r num">£306</td><td class="r num">5</td><td class="r num">14</td><td class="r mn">£845,000</td><td><span class="pill pill-terra">Live</span></td></tr>
+              <tr><td class="cell-ad">22 Priory Gardens</td><td class="dt2">sold 18 Apr</td><td class="r num">£388</td><td class="r num">3</td><td class="r num">21</td><td class="r mn">£512,000</td><td><span class="pill pill-grow">Sold</span></td></tr>
+              <tr><td class="cell-ad">4 Harefield Lane</td><td class="dt2">sold 9 Mar</td><td class="r num">£351</td><td class="r num">4</td><td class="r num">45</td><td class="r mn">£690,000</td><td><span class="pill pill-grow">Sold</span></td></tr>
+              <tr><td class="cell-ad">31 Sackville Terrace</td><td class="dt2">withdrawn</td><td class="r num">£342</td><td class="r num">3</td><td class="r num">96</td><td class="r mn plain">£415,000</td><td><span class="pill pill-neutral">Withdrawn</span></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<!-- ═══════════ 7 · SETTINGS — calm forms ═══════════ -->
+<div class="frame-wrap">
+  <div class="frame-cap"><span class="pg">Settings</span><span class="lm">Calm forms</span><span class="why">configuration — quiet label/value rows &amp; toggle rails, nothing shouts</span></div>
+  <div class="frame"><div class="app" data-page="Settings">
+    <aside class="rail">
+      <div class="brand"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/><path d="M10 20v-6h4v6"/></svg></div><div><b>Marlowe &amp; Finch</b><span>Ventra Estates</span></div></div>
+      <div class="nlab">Agent console</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7"/><path d="M5 10v10h14V10"/></svg>Dashboard</div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 9h18M9 20V9"/></svg>Listings<span class="ct">18</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>Deals<span class="ct">11</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4"/></svg>Viewings<span class="ct">6</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-5 5.5-5s5.5 2 5.5 5"/></svg>Clients<span class="ct">94</span></div>
+      <div class="ni"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19V9l4-3 4 3 4-3 4 3v10"/></svg>Insights</div>
+      <div class="ni on"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>Settings</div>
+      <div class="foot"><div class="acct"><div class="av">PA</div><div><b>Priya Anand</b><span>Senior agent</span></div></div></div>
+    </aside>
+    <main class="main">
+      <div class="tb"><div><h1>Settings</h1><div class="sub">Agency · listings portals · team</div></div>
+        <div class="spacer"></div>
+        <div class="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3-3"/></svg><span class="plc">Search settings…</span></div>
+      </div>
+      <div style="padding:2px 24px 0"><div class="cfgline"><svg viewBox="0 0 24 24"><path d="M5 13l4 4L19 7"/></svg>Agency configured · 3 portals connected — one optional feed left <b>(OnTheMarket)</b></div></div>
+      <div class="work">
+        <div class="colf">
+          <div class="card"><div class="chead"><div class="t">Agency</div><div class="d">Brand &amp; area</div></div>
+            <div class="frm">
+              <div class="fr"><div class="k">Agency name</div><div class="v">Marlowe &amp; Finch</div></div>
+              <div class="fr"><div class="k">Coverage area</div><div class="v"><span class="sel">South-west district<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+              <div class="fr"><div class="k">Currency</div><div class="v"><span class="sel">GBP — British pound<svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></span></div></div>
+              <div class="fr"><div class="k">Commission</div><div class="v">1.25% <span style="color:var(--muted);font-weight:400">of sale price · sole agency</span></div></div>
+            </div>
+          </div>
+          <div class="card"><div class="chead"><div class="t">Listing portals</div><div class="d">Where your listings syndicate</div><span class="lk">Manage</span></div>
+            <div>
+              <div class="rl"><div class="ic"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></div><div class="rm"><div class="n">Rightmove</div><div class="s">Synced · 18 live listings</div></div><span class="pill pill-grow">On</span><div class="tog"></div></div>
+              <div class="rl"><div class="ic"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></div><div class="rm"><div class="n">Zoopla</div><div class="s">Synced · 18 live listings</div></div><span class="pill pill-grow">On</span><div class="tog"></div></div>
+              <div class="rl"><div class="ic"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8l1-3h14l1 3M4 8v11h16V8"/></svg></div><div class="rm"><div class="n">Your storefront</div><div class="s">marlowe-finch.ventra.estate · live</div></div><span class="pill pill-grow">On</span><div class="tog"></div></div>
+              <div class="rl"><div class="ic off"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l9-7 9 7M5 10v10h14V10"/></svg></div><div class="rm"><div class="n">OnTheMarket</div><div class="s">Not connected — one feed left</div></div><span class="pill pill-amber">Off</span><div class="tog o"></div></div>
+            </div>
+          </div>
+        </div>
+        <div class="colf">
+          <div class="card"><div class="chead"><div class="t">Storefront summary</div><span class="lk">Open</span></div>
+            <div class="frm">
+              <div class="fr"><div class="k">Shop URL</div><div class="v" style="font-family:var(--fd);font-size:12.5px">marlowe-finch.ventra.estate</div></div>
+              <div class="fr"><div class="k">Status</div><div class="v"><span class="pill pill-grow">Live</span></div></div>
+              <div class="fr"><div class="k">Enquiry routing</div><div class="v">Round-robin to 3 agents</div></div>
+            </div>
+          </div>
+          <div class="card"><div class="chead"><div class="t">Team</div><div class="d">3</div><span class="lk">Invite</span></div>
+            <div>
+              <div class="mem"><div class="avt">PA</div><div class="mm"><div class="n">Priya Anand</div><div class="e">priya@marlowefinch.co.uk</div></div><span class="pill pill-terra">Owner</span></div>
+              <div class="mem"><div class="avt" style="background:#e7eef0;color:#3d6a70">JC</div><div class="mm"><div class="n">James Cole</div><div class="e">james@marlowefinch.co.uk</div></div><span class="pill pill-neutral">Agent</span></div>
+              <div class="mem"><div class="avt" style="background:#eae3f2;color:#5b4a7d">NR</div><div class="mm"><div class="n">Nadia Rahman</div><div class="e">nadia@marlowefinch.co.uk</div></div><span class="pill pill-neutral">Agent</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div></div>
+</div>
+
+<script>
+  const squint = document.getElementById('squint');
+  document.querySelectorAll('.app').forEach(app => {
+    const t = document.createElement('div'); t.className = 'thumb';
+    const clip = document.createElement('div'); clip.className = 'clip';
+    const z = document.createElement('div'); z.className = 'z';
+    z.appendChild(app.cloneNode(true));
+    clip.appendChild(z); t.appendChild(clip);
+    const cap = document.createElement('div'); cap.className = 'cap';
+    cap.textContent = app.dataset.page;
+    t.appendChild(cap);
+    t.onclick = () => app.closest('.frame-wrap').scrollIntoView({behavior:'smooth'});
+    squint.appendChild(t);
+  });
+</script>
+</body>
+</html>

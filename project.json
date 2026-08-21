@@ -1,0 +1,22 @@
+{
+  "overview": "EstateFlow is a premium real estate platform for buyers, sellers, agents, and admins to discover, list, and manage properties.",
+  "features": [
+    "Property search and explore with live filters and map view",
+    "Listing detail pages with price history, schools, and inline offer/tour forms",
+    "Buyer, agent, and admin dashboards with real data",
+    "Transaction workflows with inline confirmation panels",
+    "Dev role switcher for instant role testing in development",
+    "Financial tools hub with affordability calculator and CMA tool",
+    "Compare listings side by side",
+    "Price drop alerts and saved searches"
+  ],
+  "category": "real-estate",
+  "tags": [
+    "real-estate",
+    "property-listings",
+    "rbac",
+    "dashboards",
+    "financial-tools"
+  ],
+  "last_updated": "2026-06-05T00:15:51.706Z"
+}

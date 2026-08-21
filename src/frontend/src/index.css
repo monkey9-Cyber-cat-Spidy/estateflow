@@ -1,0 +1,1035 @@
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Inter:wght@300..700&family=JetBrains+Mono:wght@400..700&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap");
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    /* ── Ventra Estates on-canon palette — NAVY accent ────────────────────
+     * Ventra family look (cool canvas, white cards, gold = money) re-valued in
+     * place onto EstateFlow's full-oklch token architecture. Per-app accent =
+     * navy #31426b (owner re-rule 2026-07-19, VENTRA.md §3C; supersedes the
+     * terracotta lock) — soft #eaeef8 / deep #243251. Gold #d99a2b reserved
+     * for money/attention. Convergence onto the vendored shared bare-triplet
+     * tokens + drift-lock is a later pass (70 raw color-mix usages first). */
+    --background: oklch(0.975 0.004 255); /* #f8f9fb cool canvas */
+    --foreground: oklch(0.21 0.012 265); /* near-black ink */
+
+    --card: oklch(1 0 0);
+    --card-foreground: oklch(0.21 0.012 265);
+
+    --popover: oklch(1 0 0);
+    --popover-foreground: oklch(0.21 0.012 265);
+
+    /* Navy primary #31426b — the Estates per-app accent */
+    --primary: oklch(0.385 0.074 266);
+    --primary-foreground: oklch(0.99 0.005 60);
+
+    --secondary: oklch(0.955 0.004 255);
+    --secondary-foreground: oklch(0.3 0.012 265);
+
+    --muted: oklch(0.96 0.004 255);
+    --muted-foreground: oklch(0.47 0.02 265);
+
+    /* shadcn --accent = NEUTRAL hover (not the brand) so active ≠ hover */
+    --accent: oklch(0.955 0.004 255);
+    --accent-foreground: oklch(0.28 0.02 265);
+
+    --destructive: oklch(0.58 0.2 22);
+    --destructive-foreground: oklch(1 0 0);
+
+    --success: oklch(0.62 0.12 162);
+    --success-foreground: oklch(1 0 0);
+
+    --warning: oklch(0.74 0.13 75);
+    --warning-foreground: oklch(0.3 0.06 70);
+
+    --border: oklch(0.91 0.006 265);
+    --input: oklch(0.91 0.006 265);
+    --ring: oklch(0.385 0.074 266);
+
+    --radius: 0.5rem;
+
+    --chart-1: oklch(0.385 0.074 266); /* navy */
+    --chart-2: oklch(0.62 0.12 162); /* emerald */
+    --chart-3: oklch(0.74 0.13 75); /* gold */
+    --chart-4: oklch(0.58 0.2 22); /* red */
+    --chart-5: oklch(0.6 0.13 230); /* sky */
+
+    /* Light canon rail (Ventra shell) with a navy active state.
+     * Active item = solid soft-navy tint (--sidebar-accent) so it never
+     * depends on an alpha modifier over the full-oklch --primary. */
+    --sidebar-background: oklch(0.965 0.004 255); /* #f4f6f9 light rail */
+    --sidebar-foreground: oklch(0.38 0.02 265); /* #3a4254 rail text */
+    --sidebar-primary: oklch(0.385 0.074 266); /* navy */
+    --sidebar-primary-foreground: oklch(0.99 0.005 60);
+    --sidebar-accent: oklch(0.95 0.014 266); /* #eaeef8 soft navy (active bg) */
+    --sidebar-accent-foreground: oklch(0.32 0.06 266); /* #243251 deep navy */
+    --sidebar-border: oklch(0.91 0.006 265); /* #e6e9ef hairline */
+    --sidebar-ring: oklch(0.385 0.074 266);
+    --sidebar-muted: oklch(0.55 0.01 265);
+
+    --overlay-dark: rgba(10, 10, 15, 0.85);
+    --overlay-medium: rgba(10, 10, 15, 0.55);
+    --overlay-light: rgba(255, 255, 255, 0.15);
+    --star-color: oklch(0.74 0.13 75);
+
+    --navy: oklch(0.17 0.02 265);
+    --navy-foreground: oklch(0.98 0.005 60);
+    --gold: oklch(0.74 0.13 75); /* #d99a2b canon money-gold */
+    --gold-foreground: oklch(0.3 0.06 70);
+    --cream: oklch(0.975 0.004 255);
+    --sidebar: oklch(0.965 0.004 255); /* light canon rail (= --sidebar-background) */
+
+    --motion-fast: 150ms;
+    --motion-base: 200ms;
+    --motion-slow: 250ms;
+    --motion-easing: ease;
+    --motion-easing-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    --hero-text: oklch(1 0 0);
+
+    --badge-pending: oklch(0.6 0.12 55);
+    --badge-rent: oklch(0.45 0.12 195);
+    --badge-sale: oklch(0.3 0.08 255);
+    --badge-sold: oklch(0.5 0.18 22);
+
+    --badge-new: oklch(0.55 0.12 215);
+
+    --stat-card-bg: oklch(1 0 0);
+    --stat-card-border: oklch(0.88 0.006 280);
+    --stat-card-value: oklch(0.08 0.015 260);
+    --stat-card-label: oklch(0.48 0.01 270);
+    --stat-card-indicator-up: oklch(0.5 0.14 150);
+    --stat-card-indicator-down: oklch(0.5 0.18 22);
+    --stat-card-indicator-neutral: oklch(0.6 0.12 55);
+    --empty-state-icon: oklch(0.55 0.01 255);
+    --empty-state-heading: oklch(0.08 0.015 260);
+    --empty-state-description: oklch(0.48 0.01 270);
+    --table-header-bg: oklch(0.965 0.004 280);
+    --table-row-bg: oklch(1 0 0);
+    --table-row-hover: oklch(0.98 0.005 220);
+    --table-row-border: oklch(0.88 0.006 280);
+    --table-row-text: oklch(0.08 0.015 260);
+    --expand-panel-bg: oklch(0.98 0.005 280);
+    --expand-panel-border: oklch(0.88 0.006 280);
+    --badge-admin: oklch(0.55 0.12 215);
+    --badge-admin-fg: oklch(1 0 0);
+    --badge-agent: oklch(0.45 0.12 195);
+    --badge-agent-fg: oklch(1 0 0);
+
+    /* Z-index scale */
+    --z-base: 0;
+    --z-dropdown: 10;
+    --z-sticky: 20;
+    --z-modal: 30;
+    --z-popover: 40;
+    --z-toast: 50;
+
+    /* Animation durations and easings */
+    --duration-fast: 150ms;
+    --duration-normal: 200ms;
+    --duration-slow: 250ms;
+    --ease-standard: ease;
+    --ease-in: cubic-bezier(0.4, 0, 1, 1);
+    --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+
+    /* Shadow elevation scale */
+    --shadow-low: 0 1px 3px oklch(0.2 0 0 / 0.08), 0 1px 2px -1px
+      oklch(0.2 0 0 / 0.05);
+    --shadow-medium: 0 4px 12px -2px oklch(0.2 0 0 / 0.1), 0 2px 6px -2px
+      oklch(0.2 0 0 / 0.06);
+    --shadow-high: 0 10px 40px -8px oklch(0.2 0 0 / 0.14), 0 4px 16px -4px
+      oklch(0.2 0 0 / 0.08);
+
+    /* Border width tokens */
+    --border-thin: 1px;
+    --border-medium: 2px;
+    --border-thick: 4px;
+    --badge-buyer: oklch(0.5 0.14 150);
+    --badge-buyer-fg: oklch(1 0 0);
+
+    --color-error: var(--destructive, oklch(0.5 0.18 22));
+    --color-muted-foreground: var(--muted-foreground, oklch(0.55 0.01 255));
+    --color-success: var(--success, oklch(0.5 0.14 150));
+    --color-warning: var(--warning, oklch(0.6 0.12 55));
+
+    --sidebar-width: 220px;
+    --map-height: 600px;
+    --border-accent: 3px;
+
+    --map-detail-height: 180px;
+
+    --step-content-min-height: 320px;
+    --calc-min-height: 480px;
+    --qualify-min-height: 520px;
+
+    /* ── Kit tokens (Phase D console — see components/kit/README.md) ────────
+     * Bare-triplet companions (--x-t) exist because Tailwind v3 cannot inject
+     * alpha into a full-oklch var: tailwind.config maps the alpha-modified
+     * token keys to oklch(var(--x-t) / <alpha-value>). Keep every -t triplet
+     * in lockstep with its full var (light AND dark). */
+    --radius-control: 0.5rem;
+    --radius-card: 0.875rem;
+    --radius-pill: 9999px;
+    --money: oklch(0.5 0.1 76); /* legible dark gold for figures on white */
+    --money-t: 0.5 0.1 76;
+    --accent-tint: oklch(0.95 0.014 266); /* soft navy (= sidebar-accent) */
+    --accent-deep: oklch(0.32 0.06 266); /* deep navy (= sidebar-accent-fg) */
+    --destructive-deep: oklch(0.46 0.19 22);
+    --destructive-deep-t: 0.46 0.19 22;
+    --success-deep: oklch(0.44 0.1 156);
+    --success-deep-t: 0.44 0.1 156;
+    --primary-t: 0.385 0.074 266;
+    --ring-t: 0.385 0.074 266;
+    --success-t: 0.62 0.12 162;
+    --destructive-t: 0.58 0.2 22;
+    --warning-t: 0.74 0.13 75;
+    --muted-t: 0.96 0.004 255;
+    --muted-foreground-t: 0.47 0.02 265;
+  }
+
+  .dark {
+    --background: oklch(0.13 0.015 260);
+    --foreground: oklch(0.95 0.005 60);
+
+    --card: oklch(0.18 0.015 260);
+    --card-foreground: oklch(0.95 0.005 60);
+
+    --popover: oklch(0.18 0.015 260);
+    --popover-foreground: oklch(0.95 0.005 60);
+
+    /* Navy lifted for dark canvases (liftOnDark law — raw #31426b is 1.79:1) */
+    --primary: oklch(0.68 0.07 266);
+    --primary-foreground: oklch(0.16 0.03 266);
+
+    --secondary: oklch(0.2 0.015 260);
+    --secondary-foreground: oklch(0.95 0.005 60);
+
+    --muted: oklch(0.22 0.015 260);
+    --muted-foreground: oklch(0.65 0.01 260);
+
+    /* Neutral dark hover (accent is never the brand — same rule as light) */
+    --accent: oklch(0.24 0.015 260);
+    --accent-foreground: oklch(0.95 0.005 60);
+
+    --destructive: oklch(0.55 0.2 25);
+    --destructive-foreground: oklch(0.98 0.005 60);
+
+    --success: oklch(0.55 0.16 155);
+    --success-foreground: oklch(0.98 0.005 60);
+
+    --warning: oklch(0.65 0.15 55);
+    --warning-foreground: oklch(0.98 0.005 60);
+
+    --border: oklch(0.25 0.015 260);
+    --input: oklch(0.25 0.015 260);
+    --ring: oklch(0.68 0.07 266);
+
+    --sidebar-background: oklch(0.1 0.015 260);
+    --sidebar-foreground: oklch(0.95 0.005 60);
+    --sidebar-primary: oklch(0.68 0.07 266);
+    --sidebar-primary-foreground: oklch(0.16 0.03 266);
+    --sidebar-accent: oklch(0.26 0.03 266);
+    --sidebar-accent-foreground: oklch(0.85 0.06 266);
+    --sidebar-border: oklch(0.25 0.015 260);
+    --sidebar-ring: oklch(0.68 0.07 266);
+    --sidebar-muted: oklch(0.3 0.015 260);
+
+    --navy: oklch(0.08 0.015 260);
+    --navy-foreground: oklch(0.98 0.005 60);
+    --gold: oklch(0.78 0.12 80); /* money-gold lifted for dark */
+    --gold-foreground: oklch(0.16 0.05 80);
+    --cream: oklch(0.99 0.003 280);
+    --overlay-dark: rgba(10, 10, 15, 0.85);
+    --overlay-medium: rgba(10, 10, 15, 0.55);
+    --overlay-light: rgba(255, 255, 255, 0.15);
+    --sidebar: oklch(0.1 0.015 260);
+    --chart-1: oklch(0.55 0.12 215);
+    --chart-2: oklch(0.55 0.16 155);
+    --chart-3: oklch(0.6 0.18 220);
+    --chart-4: oklch(0.5 0.18 22);
+    --chart-5: oklch(0.68 0.12 300);
+
+    --stat-card-bg: oklch(0.18 0.015 260);
+    --stat-card-border: oklch(0.25 0.015 260);
+    --stat-card-value: oklch(0.95 0.005 60);
+    --stat-card-label: oklch(0.65 0.01 260);
+    --stat-card-indicator-up: oklch(0.55 0.16 155);
+    --stat-card-indicator-down: oklch(0.55 0.2 25);
+    --stat-card-indicator-neutral: oklch(0.65 0.15 55);
+    --empty-state-icon: oklch(0.25 0.01 260);
+    --empty-state-heading: oklch(0.95 0.005 60);
+    --empty-state-description: oklch(0.65 0.01 260);
+    --table-header-bg: oklch(0.2 0.015 260);
+    --table-row-bg: oklch(0.18 0.015 260);
+    --table-row-hover: oklch(0.22 0.02 215);
+    --table-row-border: oklch(0.25 0.015 260);
+    --table-row-text: oklch(0.95 0.005 60);
+    --expand-panel-bg: oklch(0.2 0.015 260);
+    --expand-panel-border: oklch(0.25 0.015 260);
+    --badge-admin: oklch(0.55 0.12 215);
+    --badge-admin-fg: oklch(0.98 0.005 60);
+    --badge-agent: oklch(0.55 0.14 195);
+    --badge-agent-fg: oklch(0.98 0.005 60);
+    --badge-buyer: oklch(0.55 0.16 155);
+    --badge-buyer-fg: oklch(0.98 0.005 60);
+
+    /* Kit tokens — dark values (keep -t triplets in lockstep, see :root note) */
+    --money: oklch(0.78 0.12 80);
+    --money-t: 0.78 0.12 80;
+    --accent-tint: oklch(0.26 0.03 266);
+    --accent-deep: oklch(0.85 0.06 266);
+    --destructive-deep: oklch(0.7 0.16 22);
+    --destructive-deep-t: 0.7 0.16 22;
+    --success-deep: oklch(0.75 0.1 156);
+    --success-deep-t: 0.75 0.1 156;
+    --primary-t: 0.68 0.07 266;
+    --ring-t: 0.68 0.07 266;
+    --success-t: 0.55 0.16 155;
+    --destructive-t: 0.55 0.2 25;
+    --warning-t: 0.65 0.15 55;
+    --muted-t: 0.22 0.015 260;
+    --muted-foreground-t: 0.65 0.01 260;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  html,
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    line-height: 1.6;
+    overflow: visible;
+  }
+
+  /* Active button press micro-interaction */
+  button:active:not(:disabled),
+  [role="button"]:active:not(:disabled) {
+    transform: scale(0.98);
+    transition: transform 80ms ease-out;
+  }
+
+  /* Global keyboard focus ring — applies only on keyboard navigation, not mouse clicks */
+  *:focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+    border-radius: var(--radius);
+    transition: outline-offset var(--motion-fast) var(--motion-easing);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *:focus-visible {
+      transition: none;
+    }
+  }
+}
+
+@layer utilities {
+  /* Tailwind v3 shim: shadcn ui/* (generated for Tailwind v4) use the
+   * `outline-hidden` utility, which does not exist in Tailwind v3, so focused
+   * inputs/dialogs fell back to the browser default blue focus ring. Define it. */
+  .outline-hidden {
+    outline: 2px solid transparent;
+    outline-offset: 2px;
+  }
+
+  .text-price {
+    font-family: "Inter", system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.02em;
+    font-weight: 600;
+  }
+
+  .container-page {
+    @apply max-w-[1280px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+
+  .card-shadow {
+    box-shadow: 0 1px 3px 0 oklch(0.2 0 0 / 0.06), 0 1px 2px -1px
+      oklch(0.2 0 0 / 0.04);
+  }
+
+  .card-shadow-hover {
+    box-shadow: 0 8px 25px -5px oklch(0.2 0 0 / 0.1), 0 4px 10px -6px
+      oklch(0.2 0 0 / 0.06);
+  }
+
+  .listing-image {
+    aspect-ratio: 3 / 2;
+    @apply w-full object-cover;
+  }
+
+  /* ─── Badge utilities ────────────────────────────────────────────────────── */
+
+  .badge-success {
+    background-color: color-mix(in oklch, var(--success) 12%, transparent);
+    color: oklch(0.38 0.12 155);
+    border: 1px solid color-mix(in oklch, var(--success) 25%, transparent);
+  }
+
+  /* --- Micro-badge utility (tiny inline badges in tables/compare) --- */
+  .badge-xs {
+    font-size: 0.6875rem;
+    padding: 0 0.375rem;
+    line-height: 1rem;
+  }
+
+  /* --- Label utility (sub-caption text smaller than xs) --- */
+  .label-sm {
+    font-size: 0.625rem;
+  }
+
+  /* --- Star rating colour --- */
+  .text-star-color {
+    color: var(--star-color);
+  }
+
+  .badge-pending {
+    background-color: color-mix(in oklch, var(--warning) 12%, transparent);
+    color: oklch(0.44 0.13 55);
+    border: 1px solid color-mix(in oklch, var(--warning) 25%, transparent);
+  }
+
+  .badge-sold {
+    background-color: oklch(0.52 0 0 / 0.1);
+    color: oklch(0.36 0 0);
+    border: 1px solid oklch(0.52 0 0 / 0.2);
+  }
+
+  .badge-rented {
+    background-color: oklch(0.55 0.1 200 / 0.12);
+    color: oklch(0.35 0.1 200);
+    border: 1px solid oklch(0.55 0.1 200 / 0.25);
+  }
+
+  .badge-verified {
+    background-color: color-mix(in oklch, var(--primary) 10%, transparent);
+    color: var(--primary);
+    border: 1px solid color-mix(in oklch, var(--primary) 25%, transparent);
+  }
+
+  .badge-hoa {
+    background-color: var(--muted);
+    color: var(--muted-foreground);
+    border: 1px solid var(--border);
+  }
+
+  /* Status overlay badges (for image overlays on listing cards) */
+  .badge-overlay-expired {
+    background-color: oklch(0.5 0 0);
+    color: white;
+  }
+
+  .badge-overlay-rented {
+    background-color: oklch(0.55 0.14 220);
+    color: white;
+  }
+
+  /* ─── Animation utilities ──────────────────────────────────────────────── */
+
+  .page-fade-in {
+    animation: page-fade-in 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+
+  /* Shimmer skeleton */
+  .skeleton-shimmer {
+    background: linear-gradient(
+      90deg,
+      var(--muted) 0%,
+      color-mix(in oklch, var(--muted-foreground) 12%, transparent) 50%,
+      var(--muted) 100%
+    );
+    background-size: 200% 100%;
+    animation: shimmer 1.6s ease-in-out infinite;
+    animation-delay: var(--animation-delay, 0ms);
+  }
+  /* Functional state transition utilities */
+  .transition-state {
+    transition: opacity 150ms ease, background-color 150ms ease;
+  }
+
+  .transition-interactive {
+    transition: color 150ms ease, background-color 150ms ease, border-color
+      150ms ease, box-shadow 150ms ease;
+  }
+
+  /*
+   * SPACING SCALE (4px base):
+   * gap-1=4px, gap-2=8px, gap-3=12px, gap-4=16px, gap-5=20px, gap-6=24px, gap-8=32px
+   * p-4=16px, p-5=20px, p-6=24px, p-8=32px
+   * Standard sections: py-10 (40px), py-14 (56px)
+   * Cards: p-5 or p-6
+   * Standard card gap: gap-5
+   */
+
+  /* === PAGE LAYOUT STANDARD === */
+
+  /* Standard page heading block used on all interior pages */
+  .page-header {
+    @apply text-center py-10 sm:py-14;
+  }
+  .page-header h1 {
+    @apply font-display text-3xl sm:text-4xl font-semibold text-foreground tracking-tight;
+  }
+  .page-header p {
+    @apply mt-3 text-base text-muted-foreground max-w-xl mx-auto;
+  }
+
+  /* Standard page content wrapper */
+  .page-content {
+    @apply container-page py-8 sm:py-10;
+    min-height: 50vh;
+  }
+
+  /* Standard vertical gap between sections on a page */
+  .section-gap {
+    @apply space-y-8 sm:space-y-10;
+  }
+
+  /* 3-column listing/card grid */
+  .card-grid-3 {
+    @apply grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5;
+  }
+
+  /* 2-column card grid */
+  .card-grid-2 {
+    @apply grid grid-cols-1 sm:grid-cols-2 gap-5;
+  }
+
+  /* 4-column stat card grid */
+  .card-grid-4 {
+    @apply grid grid-cols-2 lg:grid-cols-4 gap-4;
+  }
+
+  .stat-number {
+    @apply text-2xl sm:text-3xl font-bold text-foreground;
+  }
+
+  /* Print styles */
+  @media print {
+    header,
+    footer,
+    nav,
+    .no-print,
+    [data-ocid="header.nav.link"],
+    [data-ocid*="button"],
+    .compare-bar {
+      display: none !important;
+    }
+    body {
+      background: white !important;
+      color: black !important;
+    }
+    .print\:block {
+      display: block !important;
+    }
+  }
+
+  .results-transitioning {
+    @apply transition-opacity duration-150 ease-in-out opacity-60;
+  }
+}
+
+/* ─── Reduced Motion — must come before keyframes ───────────────────────── */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* ─── Keyframe Animations ────────────────────────────────────────────────── */
+
+@keyframes hero-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.animate-hero-in {
+  animation: hero-fade-in 0.2s ease both;
+}
+
+.animate-hero-in-delayed {
+  animation: hero-fade-in 0.2s ease both;
+}
+
+@keyframes page-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes slide-in-bottom {
+  from {
+    opacity: 0;
+    transform: translateY(16px) scale(0.97);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes dialog-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.96) translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1) translateY(0);
+  }
+}
+
+/* ─── Skeleton Shimmer Override ─────────────────────────────────────────── */
+[data-slot="skeleton"],
+.skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    oklch(0.92 0.008 65) 0%,
+    oklch(0.95 0.004 65) 40%,
+    oklch(0.92 0.008 65) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.6s ease-in-out infinite;
+}
+
+/* ─── Dialog / Modal Smooth Entry ───────────────────────────────────────── */
+[role="dialog"] > [data-radix-dialog-content],
+[data-radix-dialog-content] {
+  animation: dialog-scale-in 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* ─── Leaflet Price Pill Markers ─────────────────────────────────────────── */
+.leaflet-price-pill {
+  background-color: oklch(0.72 0.12 65);
+  color: var(--card);
+  font-size: 11px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 999px;
+  white-space: nowrap;
+  box-shadow: 0 2px 6px color-mix(in oklch, var(--foreground) 25%, transparent);
+  cursor: pointer;
+  transition: transform 0.15s ease;
+  line-height: 1.4;
+  display: inline-block;
+}
+
+.leaflet-price-pill:hover {
+  transform: scale(1.05);
+}
+
+/* ─── Scrollbar Utilities ─────────────────────────────────────────────────── */
+.scrollbar-hide {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-hide::-webkit-scrollbar {
+  display: none;
+}
+
+.section-navy {
+  background-color: oklch(0.1 0.015 260);
+  color: oklch(0.98 0.005 60);
+}
+
+.section-cream {
+  background-color: oklch(0.97 0.012 65);
+  color: oklch(0.1 0.015 260);
+}
+
+.snap-container {
+  overflow-y: scroll;
+  /* On small screens use proximity so users aren't trapped in a section */
+  scroll-snap-type: y proximity;
+  /* Reserve space for the fixed 64px header when snapping to section starts.
+     scroll-padding is set inline in PublicLayout when dev toolbar is active. */
+  scroll-padding-top: 64px;
+  /* height is set inline in PublicLayout to calc(100dvh - toolbarOffset) */
+  height: 100%;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Restore mandatory snap at tablet+ where the viewport is large enough */
+@media (min-width: 768px) {
+  .snap-container {
+    scroll-snap-type: y mandatory;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-btn {
+    transition: none;
+  }
+}
+
+.snap-section {
+  scroll-snap-align: start;
+  /* scroll-snap-stop: always removed on mobile — too aggressive, traps scroll */
+  /* Each section fills the snap container exactly */
+  height: 100%;
+  min-height: 100%;
+  /* overflow-y: auto only on mobile so inner content can scroll inside section */
+  overflow-y: auto;
+  /* Prevent horizontal overflow from internal content */
+  overflow-x: hidden;
+}
+
+/* Restore stop-always at tablet+ where mandatory snap is active */
+@media (min-width: 768px) {
+  .snap-section {
+    scroll-snap-stop: always;
+  }
+}
+
+.bg-grid-pattern {
+  background-image: linear-gradient(var(--border) 1px, transparent 1px),
+    linear-gradient(90deg, var(--border) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.snap-section-inner {
+  min-height: 100%;
+}
+
+/* Hero content panel — vertically centered, left-aligned */
+.hero-content-panel {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding-left: clamp(32px, 8vw, 96px);
+  padding-right: clamp(32px, 8vw, 96px);
+  padding-top: 64px; /* reserve space for transparent fixed nav */
+}
+
+/* Hero CTA button — more opaque on mobile so it reads on any bg */
+@media (max-width: 639px) {
+  .hero-cta-btn {
+    background: oklch(1 0 0 / 0.72);
+    border-color: oklch(0.15 0.02 255 / 0.4);
+  }
+}
+
+/* Hero subtext — white at 82% opacity, no inline style */
+.hero-subtext {
+  color: oklch(1 0 0 / 0.82);
+}
+
+/* Hero text shadow — replaces gradient overlay for readability */
+.hero-text-shadow {
+  text-shadow: 0 1px 4px oklch(0 0 0 / 0.25);
+}
+
+/* Nav text shadow — ensures legibility on illustration backgrounds (transparent header state) */
+.nav-text-shadow {
+  text-shadow: 0 1px 3px oklch(0 0 0 / 0.35);
+}
+
+/* Frosted-glass CTA — no inline style or JS hover mutation */
+.hero-cta-btn {
+  border: 1px solid oklch(0.15 0.02 255 / 0.55);
+  background: oklch(1 0 0 / 0.28);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  /* Use the foreground token directly — not oklch(var(…)) which is invalid */
+  color: var(--foreground);
+  transition: background var(--motion-fast) var(--motion-easing), border-color
+    var(--motion-fast) var(--motion-easing);
+}
+
+.hero-cta-btn:hover {
+  background: oklch(1 0 0 / 0.32);
+  border-color: oklch(0.15 0.02 255 / 0.75);
+}
+
+/* Dark frosted-glass backing for card overlay action buttons (Compare, Favorite) */
+.card-action-btn {
+  background: oklch(0 0 0 / 0.4);
+  transition: background 150ms ease;
+}
+.card-action-btn:hover {
+  background: oklch(0 0 0 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cta-btn {
+    transition: none;
+  }
+}
+
+/* FOR SALE — neutral dark chip with contrast */
+.badge-overlay-active {
+  background-color: oklch(0.12 0.01 260 / 0.88);
+  color: oklch(0.97 0.005 60);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* FOR RENT — teal tinted chip */
+.badge-overlay-rent {
+  background-color: oklch(0.3 0.1 200 / 0.88);
+  color: oklch(0.97 0.005 60);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* UNDER CONTRACT — warm amber */
+.badge-overlay-pending {
+  background-color: oklch(0.5 0.15 75 / 0.9);
+  color: oklch(0.98 0.005 60);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* SOLD — deep red */
+.badge-overlay-sold {
+  background-color: oklch(0.42 0.18 25 / 0.9);
+  color: oklch(0.98 0.005 60);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* OFF MARKET — neutral muted */
+.badge-overlay-muted {
+  background-color: oklch(0.45 0.01 260 / 0.82);
+  color: oklch(0.92 0.005 60);
+  font-weight: 700;
+  font-size: 0.625rem;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+}
+
+/* Price drop — emerald, fully opaque, high contrast */
+.badge-pricedrop {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.25rem 0.6rem;
+  border-radius: 0.375rem;
+  background-color: oklch(0.42 0.16 145);
+  color: oklch(0.98 0.005 145);
+  font-weight: 700;
+  font-size: 0.7rem;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+  line-height: 1.35;
+  gap: 0.2rem;
+}
+
+.badge-price-pill {
+  /* Neutral dark scrim (for legibility over any photo) + GOLD number = money.
+     Canon: gold is reserved for price/money. */
+  background-color: oklch(0.2 0.008 265 / 0.82);
+  color: oklch(0.85 0.13 82);
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: -0.01em;
+}
+
+.font-heading {
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.text-label {
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.hero-copy-block {
+  padding-top: clamp(35vh, 42vh, 48vh);
+}
+
+.badge-new {
+  background: var(--primary);
+  color: var(--primary-foreground);
+}
+
+.stat-card {
+  background-color: var(--stat-card-bg);
+  border: 1px solid var(--stat-card-border);
+  border-radius: var(--radius);
+  padding: 1.25rem;
+  @apply card-shadow transition-state;
+}
+
+.stat-value {
+  color: var(--stat-card-value);
+  @apply text-2xl sm:text-3xl font-bold;
+}
+
+.stat-label {
+  color: var(--stat-card-label);
+  @apply text-sm font-medium mt-2;
+}
+
+.stat-indicator {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+}
+
+.stat-indicator.up {
+  color: var(--stat-card-indicator-up);
+}
+
+.stat-indicator.down {
+  color: var(--stat-card-indicator-down);
+}
+
+.stat-indicator.neutral {
+  color: var(--stat-card-indicator-neutral);
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  padding: 3rem 2rem;
+  min-height: 320px;
+}
+
+.empty-state-icon {
+  color: color-mix(in oklch, var(--empty-state-icon) 50%, transparent);
+  @apply mb-4;
+  width: 48px;
+  height: 48px;
+}
+
+.empty-state-heading {
+  color: var(--empty-state-heading);
+  @apply text-lg font-semibold mb-2;
+}
+
+.empty-state-description {
+  color: var(--empty-state-description);
+  @apply text-sm max-w-xs mb-4;
+}
+
+table thead {
+  background-color: var(--table-header-bg);
+  border-bottom: 1px solid var(--table-row-border);
+}
+
+table tbody tr {
+  background-color: var(--table-row-bg);
+  border-bottom: 1px solid var(--table-row-border);
+  transition: background-color 150ms ease;
+}
+
+table tbody tr:hover {
+  background-color: var(--table-row-hover);
+}
+
+table td,
+table th {
+  color: var(--table-row-text);
+  padding: 0.875rem 1rem;
+  text-align: left;
+}
+
+.expand-panel {
+  background-color: var(--expand-panel-bg);
+  border: 1px solid var(--expand-panel-border);
+  border-radius: calc(var(--radius) - 2px);
+  padding: 1rem;
+  margin-top: 0.5rem;
+  @apply transition-state;
+}
+
+.badge-role {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  border-radius: calc(var(--radius) - 2px);
+  padding: 0.25rem 0.5rem;
+}
+
+.badge-role.admin {
+  background-color: color-mix(in oklch, var(--badge-admin) 12%, transparent);
+  color: var(--badge-admin);
+  border: 1px solid color-mix(in oklch, var(--badge-admin) 25%, transparent);
+}
+
+.badge-role.agent {
+  background-color: color-mix(in oklch, var(--badge-agent) 12%, transparent);
+  color: var(--badge-agent);
+  border: 1px solid color-mix(in oklch, var(--badge-agent) 25%, transparent);
+}
+
+.badge-role.buyer {
+  background-color: color-mix(in oklch, var(--badge-buyer) 12%, transparent);
+  color: var(--badge-buyer);
+  border: 1px solid color-mix(in oklch, var(--badge-buyer) 25%, transparent);
+}
+
+.bg-navy {
+  background-color: var(--navy);
+}
+
+/* Layout dimension utilities */
+.w-sidebar {
+  width: var(--sidebar-width);
+}
+.h-map {
+  height: var(--map-height);
+}
+
+/* Border accent utility (3px — no named Tailwind equivalent) */
+.border-l-accent {
+  border-left-width: var(--border-accent);
+}
+
+.min-h-compare-empty {
+  min-height: 60vh;
+}
+
+.map-detail-height {
+  height: var(--map-detail-height);
+}

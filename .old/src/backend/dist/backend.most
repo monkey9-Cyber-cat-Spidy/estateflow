@@ -1,0 +1,377 @@
+// Version: 1.0.0
+type Address__294335398 =
+  {city : Text; country : Text; state : Text; street : Text; zip : Text};
+type AdvancedSearchCriteria__415361565 = AdvancedSearchCriteria__506586090;
+type AdvancedSearchCriteria__506586090 =
+  {
+    amenities : ?[Text];
+    maxDaysOnMarket : ?Nat;
+    maxHoaFee : ?Nat;
+    maxYearBuilt : ?Nat;
+    minParkingSpaces : ?Nat;
+    minYearBuilt : ?Nat;
+    openHouseOnly : ?Bool;
+    priceReduced : ?Bool;
+    schoolDistrict : ?Text
+  };
+type AgencyConfig__343348436 = AgencyConfig__709199637;
+type AgencyConfig__709199637 =
+  {
+    agencyName : ?Text;
+    currency : ?Text;
+    defaultListingType : ?ListingType__515617776;
+    measurementUnit : ?Text;
+    services : AgencyServices__301060221
+  };
+type AgencyServices__301060221 = {#both; #lettings; #sales};
+type AgentApplicationStatus__877462581 = {#approved; #pending; #rejected};
+type AgentApplication__378671888 = AgentApplication__663942442;
+type AgentApplication__663942442 =
+  {
+    applicant : Principal;
+    brokerage : Text;
+    email : Text;
+    id : Nat;
+    licenseNumber : Text;
+    message : Text;
+    name : Text;
+    rejectionReason : ?Text;
+    status : AgentApplicationStatus__877462581;
+    submittedAt : Time__688418391
+  };
+type Conversation__1020379873 =
+  {
+    agentId : ?Principal;
+    buyerId : Principal;
+    createdAt : Time__688418391;
+    id : Nat;
+    lastMessage : Text;
+    lastMessageAt : Time__688418391;
+    propertyId : Nat;
+    propertyTitle : Text
+  };
+type Conversation__183739819 = Conversation__1020379873;
+type Data__628993992<T> = {var count : Nat__1040412405; elements : [var ?T]};
+type Data__80296667<K, V> =
+  {var count : Nat__1040412405; kvs : [var ?(K, V)]};
+type ExternalBlob__671167343 = Blob;
+type Inquiry__553721779 =
+  {
+    id : Nat;
+    message : Text;
+    propertyId : Nat;
+    timestamp : Time__688418391;
+    userId : Principal
+  };
+type Inquiry__931573009 = Inquiry__553721779;
+type Int__616954475 = Int;
+type Int__837511138 = Int__616954475;
+type Internal__1007892817<T> =
+  {children : [var ?Node__918630472<T>]; data : Data__628993992<T>};
+type Internal__41346355<K, V> =
+  {children : [var ?Node__1000929467<K, V>]; data : Data__80296667<K, V>};
+type Leaf__693487502<T> = {data : Data__628993992<T>};
+type Leaf__712614010<K, V> = {data : Data__80296667<K, V>};
+type ListingStatus__458295990 = {#active; #expired; #pending; #rented; #sold};
+type ListingType__515617776 = {#rent; #sale};
+type Map__222667396<K, V> = Map__912772452<K, V>;
+type Map__709709801<K, V> =
+  {var root : Node__1000929467<K, V>; var size : Nat__1040412405};
+type Map__912772452<K, V> = Map__709709801<K, V>;
+type Message__19119041 = Message__264328505;
+type Message__264328505 =
+  {
+    conversationId : Nat;
+    id : Nat;
+    senderId : Principal;
+    text : Text;
+    timestamp : Time__688418391
+  };
+type Nat__1040412405 = Nat__920180692;
+type Nat__920180692 = Nat;
+type Node__1000929467<K, V> =
+  {#internal : Internal__41346355<K, V>; #leaf : Leaf__712614010<K, V>};
+type Node__918630472<T> =
+  {#internal : Internal__1007892817<T>; #leaf : Leaf__693487502<T>};
+type NotificationType__550873685 =
+  {
+    #general;
+    #inquiryReceived;
+    #offerStatusChanged;
+    #offerSubmitted;
+    #priceAlert;
+    #savedSearchMatch;
+    #tourRequested;
+    #tourStatusChanged
+  };
+type Notification__642731598 =
+  {
+    id : Nat;
+    isRead : Bool;
+    message : Text;
+    notifType : NotificationType__550873685;
+    relatedId : ?Nat;
+    timestamp : Time__688418391;
+    userId : Principal
+  };
+type Notification__879889657 = Notification__642731598;
+type OfferStatus__139931463 = {#accepted; #pending; #rejected; #withdrawn};
+type Offer__296166603 = Offer__773437580;
+type Offer__773437580 =
+  {
+    buyerId : Principal;
+    closingDate : Text;
+    contingencies : [Text];
+    financingType : Text;
+    id : Nat;
+    message : Text;
+    offerPrice : Nat;
+    propertyId : Nat;
+    status : OfferStatus__139931463;
+    timestamp : Time__688418391
+  };
+type OpenHouseEvent__189431954 = OpenHouseEvent__791358462;
+type OpenHouseEvent__791358462 =
+  {
+    agent : Principal;
+    createdAt : Time__688418391;
+    date : Time__688418391;
+    durationMinutes : Nat;
+    id : Nat;
+    notes : Text;
+    propertyId : Nat
+  };
+type OpenHouseRsvp__254026502 = OpenHouseRsvp__653093927;
+type OpenHouseRsvp__653093927 =
+  {
+    email : Text;
+    eventId : Nat;
+    id : Nat;
+    name : Text;
+    timestamp : Time__688418391
+  };
+type PropertyListing__248911652 = PropertyListing__649101180;
+type PropertyListing__649101180 =
+  {
+    address : Address__294335398;
+    amenities : [Text];
+    bathrooms : Nat;
+    bedrooms : Nat;
+    createdAt : Time__688418391;
+    description : Text;
+    features : [Text];
+    floorPlan : ?ExternalBlob__671167343;
+    hoaFeeMonthly : ?Nat;
+    id : Nat;
+    isVerified : Bool;
+    lat : ?Int;
+    listedBy : ?Principal;
+    listingType : ListingType__515617776;
+    lng : ?Int;
+    lotSizeSqft : ?Nat;
+    mlsNumber : ?Text;
+    parkingSpaces : ?Nat;
+    photos : [ExternalBlob__671167343];
+    previousPrice : ?Nat;
+    price : Nat;
+    priceHistory : [{date : Nat64; price : Nat}];
+    propertyType : PropertyType__694619823;
+    squareFeet : Nat;
+    status : ListingStatus__458295990;
+    title : Text;
+    updatedAt : Time__688418391;
+    videoUrl : ?Text;
+    yearBuilt : ?Nat
+  };
+type PropertyType__694619823 =
+  {#apartment; #commercial; #condo; #house; #land; #other : Text; #townhouse};
+type SavedSearch__1045675048 =
+  {
+    createdAt : Time__688418391;
+    criteria : SearchCriteria__32389310;
+    emailAlertsEnabled : Bool;
+    id : Nat;
+    searchName : Text;
+    userId : Principal
+  };
+type SavedSearch__432818309 = SavedSearch__1045675048;
+type SearchCriteria__32389310 =
+  {
+    bathrooms : ?Nat;
+    bedrooms : ?Nat;
+    features : ?[Text];
+    listingType : ?ListingType__515617776;
+    locations : ?[Text];
+    priceRange : ?(Nat, Nat);
+    propertyType : ?PropertyType__694619823
+  };
+type SellerLeadStatus__696327297 = {#archived; #contacted; #listed; #new};
+type SellerLead__1009760829 =
+  {
+    address : Text;
+    bathrooms : Nat;
+    bedrooms : Nat;
+    city : Text;
+    contactEmail : Text;
+    contactName : Text;
+    contactPhone : Text;
+    createdAt : Time__688418391;
+    estimatedHigh : Nat;
+    estimatedLow : Nat;
+    id : Nat;
+    notes : Text;
+    propertyType : Text;
+    squareFeet : Nat;
+    state : Text;
+    status : SellerLeadStatus__696327297;
+    submittedBy : ?Principal;
+    zip : Text
+  };
+type SellerLead__1021391958 = SellerLead__1009760829;
+type Set__1052415927<T> = Set__310360741<T>;
+type Set__310360741<T> =
+  {var root : Node__918630472<T>; var size : Nat__1040412405};
+type Time__298180599 = Int__837511138;
+type Time__688418391 = Time__298180599;
+type TourRequestStatus__813088220 = {#confirmed; #declined; #pending};
+type TourRequest__575656683 = TourRequest__702826964;
+type TourRequest__702826964 =
+  {
+    id : Nat;
+    message : Text;
+    propertyId : Nat;
+    requestedDate : Text;
+    status : TourRequestStatus__813088220;
+    timestamp : Time__688418391;
+    userId : Principal
+  };
+type UserProfile__491224006 = UserProfile__522768002;
+type UserProfile__522768002 =
+  {
+    avatarUrl : ?Text;
+    createdAt : Time__688418391;
+    email : Text;
+    isSuspended : Bool;
+    name : Text;
+    phone : Text;
+    recentlyViewedListings : [Nat];
+    role : UserRole__110927300
+  };
+type UserRole__1073662873 = {#admin; #guest; #user};
+type UserRole__110927300 = {#admin; #agent; #buyer; #renter; #seller};
+actor {
+  stable APP_BASE_URL : Text;
+  stable accessControlState :
+    {
+      var adminAssigned : Bool;
+      userRoles : Map__222667396<Principal, UserRole__1073662873>
+    };
+  stable advancedCriteriaStore :
+    {
+      var root : Node__1000929467<Nat, AdvancedSearchCriteria__415361565>;
+      var size : Nat__1040412405
+    };
+  stable var agencyConfig : ?AgencyConfig__343348436;
+  stable agentApplications :
+    {
+      var root : Node__1000929467<Nat, AgentApplication__378671888>;
+      var size : Nat__1040412405
+    };
+  stable agentReadInquiries :
+    {
+      var root : Node__1000929467<Principal, Set__1052415927<Nat>>;
+      var size : Nat__1040412405
+    };
+  stable alertHistory :
+    {var root : Node__1000929467<Text, Int>; var size : Nat__1040412405};
+  stable chatMessages :
+    {
+      var root : Node__1000929467<Nat, Message__19119041>;
+      var size : Nat__1040412405
+    };
+  stable conversations :
+    {
+      var root : Node__1000929467<Nat, Conversation__183739819>;
+      var size : Nat__1040412405
+    };
+  stable demoBuyerIds : [Text];
+  stable inquiries :
+    {
+      var root : Node__1000929467<Nat, Inquiry__931573009>;
+      var size : Nat__1040412405
+    };
+  stable lastNotifiedPrice :
+    {var root : Node__1000929467<Nat, Nat>; var size : Nat__1040412405};
+  stable var nextAgentApplicationId : Nat;
+  stable var nextConversationId : Nat;
+  stable var nextInquiryId : Nat;
+  stable var nextMessageId : Nat;
+  stable var nextNotificationId : Nat;
+  stable var nextOfferId : Nat;
+  stable var nextOpenHouseEventId : Nat;
+  stable var nextOpenHouseRsvpId : Nat;
+  stable var nextPropertyId : Nat;
+  stable var nextSearchId : Nat;
+  stable var nextSellerLeadId : Nat;
+  stable var nextTourRequestId : Nat;
+  stable notifications :
+    {
+      var root : Node__1000929467<Nat, Notification__879889657>;
+      var size : Nat__1040412405
+    };
+  stable offers :
+    {
+      var root : Node__1000929467<Nat, Offer__296166603>;
+      var size : Nat__1040412405
+    };
+  stable openHouseEvents :
+    {
+      var root : Node__1000929467<Nat, OpenHouseEvent__189431954>;
+      var size : Nat__1040412405
+    };
+  stable openHouseRsvps :
+    {
+      var root : Node__1000929467<Nat, OpenHouseRsvp__254026502>;
+      var size : Nat__1040412405
+    };
+  stable propertyListings :
+    {
+      var root : Node__1000929467<Nat, PropertyListing__248911652>;
+      var size : Nat__1040412405
+    };
+  stable propertyViewCounts :
+    {var root : Node__1000929467<Nat, Nat>; var size : Nat__1040412405};
+  stable savedSearches :
+    {
+      var root : Node__1000929467<Nat, SavedSearch__432818309>;
+      var size : Nat__1040412405
+    };
+  stable var seedingDone : Bool;
+  stable sellerLeads :
+    {
+      var root : Node__1000929467<Nat, SellerLead__1021391958>;
+      var size : Nat__1040412405
+    };
+  stable tourRequests :
+    {
+      var root : Node__1000929467<Nat, TourRequest__575656683>;
+      var size : Nat__1040412405
+    };
+  stable tourSlots :
+    {var root : Node__1000929467<Nat, Text>; var size : Nat__1040412405};
+  stable userFavorites :
+    {
+      var root : Node__1000929467<Principal, Set__1052415927<Nat>>;
+      var size : Nat__1040412405
+    };
+  stable userPriceAlerts :
+    {
+      var root : Node__1000929467<Principal, Map__222667396<Text, Bool>>;
+      var size : Nat__1040412405
+    };
+  stable userProfiles :
+    {
+      var root : Node__1000929467<Principal, UserProfile__491224006>;
+      var size : Nat__1040412405
+    }
+};

@@ -1,0 +1,11 @@
+manifest_version = "0.1.0"
+
+[project]
+id = "019cdf5f-f562-72dc-b213-17096377ba13"
+name = "Ventra: Estates"
+
+[workspace]
+include = ["src/**"]
+
+[canisters.frontend]
+depends_on = ["backend"]

@@ -1,0 +1,500 @@
+type _ImmutableObjectStorageRefillResult = 
+ record {
+   success: opt bool;
+   topped_up_amount: opt nat;
+ };
+type _ImmutableObjectStorageRefillInformation = record {
+                                                  proposed_top_up_amount:
+                                                   opt nat;};
+type _ImmutableObjectStorageCreateCertificateResult = 
+ record {
+   blob_hash: text;
+   method: text;
+ };
+type WatchdogResult = 
+ record {
+   flags: vec EstateFlag;
+   listingsAbstained: nat;
+   listingsEvaluated: nat;
+ };
+type UserRole__1 = 
+ variant {
+   admin;
+   guest;
+   user;
+ };
+type UserRole = 
+ variant {
+   admin;
+   agent;
+   buyer;
+   renter;
+   seller;
+ };
+type UserProfile = 
+ record {
+   avatarUrl: opt text;
+   createdAt: Time;
+   email: text;
+   isSuspended: bool;
+   name: text;
+   phone: text;
+   recentlyViewedListings: vec nat;
+   role: UserRole;
+ };
+type TourRequestStatus = 
+ variant {
+   confirmed;
+   declined;
+   pending;
+ };
+type TourRequest = 
+ record {
+   id: nat;
+   message: text;
+   propertyId: nat;
+   requestedDate: text;
+   status: TourRequestStatus;
+   timestamp: Time;
+   userId: principal;
+ };
+type Time = int;
+type SellerLeadStatus = 
+ variant {
+   archived;
+   contacted;
+   listed;
+   new;
+ };
+type SellerLead = 
+ record {
+   address: text;
+   bathrooms: nat;
+   bedrooms: nat;
+   city: text;
+   contactEmail: text;
+   contactName: text;
+   contactPhone: text;
+   createdAt: Time;
+   estimatedHigh: nat;
+   estimatedLow: nat;
+   id: nat;
+   notes: text;
+   propertyType: text;
+   squareFeet: nat;
+   state: text;
+   status: SellerLeadStatus;
+   submittedBy: opt principal;
+   zip: text;
+ };
+type SearchCriteria = 
+ record {
+   bathrooms: opt nat;
+   bedrooms: opt nat;
+   features: opt vec text;
+   listingType: opt ListingType;
+   locations: opt vec text;
+   priceRange: opt record {
+                     nat;
+                     nat;
+                   };
+   propertyType: opt PropertyType;
+ };
+type SavedSearch = 
+ record {
+   createdAt: Time;
+   criteria: SearchCriteria;
+   emailAlertsEnabled: bool;
+   id: nat;
+   searchName: text;
+   userId: principal;
+ };
+type PublicAgent = 
+ record {
+   avatarUrl: opt text;
+   email: text;
+   listingCount: nat;
+   name: text;
+   phone: text;
+   "principal": principal;
+ };
+type PropertyType = 
+ variant {
+   apartment;
+   commercial;
+   condo;
+   house;
+   land;
+   other: text;
+   townhouse;
+ };
+type PropertyListing = 
+ record {
+   address: Address;
+   amenities: vec text;
+   bathrooms: nat;
+   bedrooms: nat;
+   createdAt: Time;
+   description: text;
+   features: vec text;
+   floorPlan: opt ExternalBlob;
+   hoaFeeMonthly: opt nat;
+   id: nat;
+   isVerified: bool;
+   lat: opt int;
+   listedBy: opt principal;
+   listingType: ListingType;
+   lng: opt int;
+   lotSizeSqft: opt nat;
+   mlsNumber: opt text;
+   parkingSpaces: opt nat;
+   photos: vec ExternalBlob;
+   previousPrice: opt nat;
+   price: nat;
+   priceHistory: vec record {
+                       date: nat64;
+                       price: nat;
+                     };
+   propertyType: PropertyType;
+   squareFeet: nat;
+   status: ListingStatus;
+   title: text;
+   updatedAt: Time;
+   videoUrl: opt text;
+   yearBuilt: opt nat;
+ };
+type OpenHouseRsvp = 
+ record {
+   email: text;
+   eventId: nat;
+   id: nat;
+   name: text;
+   timestamp: Time;
+ };
+type OpenHouseEvent = 
+ record {
+   agent: principal;
+   createdAt: Time;
+   date: Time;
+   durationMinutes: nat;
+   id: nat;
+   notes: text;
+   propertyId: nat;
+ };
+type OfferStatus = 
+ variant {
+   accepted;
+   pending;
+   rejected;
+   withdrawn;
+ };
+type Offer = 
+ record {
+   buyerId: principal;
+   closingDate: text;
+   contingencies: vec text;
+   financingType: text;
+   id: nat;
+   message: text;
+   offerPrice: nat;
+   propertyId: nat;
+   status: OfferStatus;
+   timestamp: Time;
+ };
+type NotificationType = 
+ variant {
+   general;
+   inquiryReceived;
+   offerStatusChanged;
+   offerSubmitted;
+   priceAlert;
+   savedSearchMatch;
+   tourRequested;
+   tourStatusChanged;
+ };
+type Notification = 
+ record {
+   id: nat;
+   isRead: bool;
+   message: text;
+   notifType: NotificationType;
+   relatedId: opt nat;
+   timestamp: Time;
+   userId: principal;
+ };
+type Message = 
+ record {
+   conversationId: nat;
+   id: nat;
+   senderId: principal;
+   "text": text;
+   timestamp: Time;
+ };
+type ListingType = 
+ variant {
+   rent;
+   sale;
+ };
+type ListingStatus = 
+ variant {
+   active;
+   expired;
+   pending;
+   rented;
+   sold;
+ };
+type ListingStats = 
+ record {
+   daysOnMarket: nat;
+   favoriteCount: nat;
+   inquiryCount: nat;
+   offerCount: nat;
+   propertyId: nat;
+   viewCount: nat;
+ };
+type LadderStep = 
+ variant {
+   diagnose;
+   measure;
+   pivot;
+   propose;
+   watch;
+ };
+type InquiryWithRead = 
+ record {
+   inquiry: Inquiry;
+   isRead: bool;
+ };
+type Inquiry = 
+ record {
+   id: nat;
+   message: text;
+   propertyId: nat;
+   timestamp: Time;
+   userId: principal;
+ };
+type ExternalBlob = blob;
+type EstateFlag = 
+ variant {
+   listingStale:
+    record {
+      city: text;
+      daysOnMarket: nat;
+      listingType: ListingType;
+      propertyId: nat;
+      segmentMedianDays: nat;
+      segmentSize: nat;
+      title: text;
+    };
+   viewingsNoOffer:
+    record {
+      confirmedViewings: nat;
+      daysOnMarket: nat;
+      price: nat;
+      propertyId: nat;
+      title: text;
+    };
+ };
+type Conversation = 
+ record {
+   agentId: opt principal;
+   buyerId: principal;
+   createdAt: Time;
+   id: nat;
+   lastMessage: text;
+   lastMessageAt: Time;
+   propertyId: nat;
+   propertyTitle: text;
+ };
+type CapabilityKind = 
+ variant {
+   read;
+   write;
+ };
+type Capability = 
+ record {
+   args: text;
+   kind: CapabilityKind;
+   name: text;
+   requiresAuth: bool;
+   returns: text;
+   step: opt LadderStep;
+   summary: text;
+ };
+type AgentApplicationStatus = 
+ variant {
+   approved;
+   pending;
+   rejected;
+ };
+type AgentApplication = 
+ record {
+   applicant: principal;
+   brokerage: text;
+   email: text;
+   id: nat;
+   licenseNumber: text;
+   message: text;
+   name: text;
+   rejectionReason: opt text;
+   status: AgentApplicationStatus;
+   submittedAt: Time;
+ };
+type AgencyServices = 
+ variant {
+   both;
+   lettings;
+   sales;
+ };
+type AgencyConfig = 
+ record {
+   agencyName: opt text;
+   currency: opt text;
+   defaultListingType: opt ListingType;
+   measurementUnit: opt text;
+   services: AgencyServices;
+ };
+type AdvancedSearchCriteria = 
+ record {
+   amenities: opt vec text;
+   maxDaysOnMarket: opt nat;
+   maxHoaFee: opt nat;
+   maxYearBuilt: opt nat;
+   minParkingSpaces: opt nat;
+   minYearBuilt: opt nat;
+   openHouseOnly: opt bool;
+   priceReduced: opt bool;
+   schoolDistrict: opt text;
+ };
+type Address = 
+ record {
+   city: text;
+   country: text;
+   state: text;
+   street: text;
+   zip: text;
+ };
+service : {
+  _immutableObjectStorageBlobsAreLive: (hashes: vec blob) -> (vec bool) query;
+  _immutableObjectStorageBlobsToDelete: () -> (vec blob) query;
+  _immutableObjectStorageConfirmBlobDeletion: (blobs: vec blob) -> ();
+  _immutableObjectStorageCreateCertificate: (blobHash: text) ->
+   (_ImmutableObjectStorageCreateCertificateResult);
+  _immutableObjectStorageRefillCashier: (refillInformation:
+   opt _ImmutableObjectStorageRefillInformation) ->
+   (_ImmutableObjectStorageRefillResult);
+  _immutableObjectStorageUpdateGatewayPrincipals: () -> ();
+  _initializeAccessControl: () -> ();
+  addFavorite: (propertyId: nat) -> ();
+  addRecentlyViewed: (listingId: nat) -> ();
+  approveAgentApplication: (appId: nat) -> ();
+  assignCallerUserRole: (user: principal, role: UserRole__1) -> ();
+  cancelTourRequest: (id: nat) -> ();
+  checkNewListingAlerts: (listingId: nat) -> ();
+  claimDemoListings: () ->
+   (record {
+      claimedListings: nat;
+      inquiries: nat;
+      offers: nat;
+      tours: nat;
+    });
+  clearRecentlyViewed: () -> ();
+  createOpenHouseEvent: (event: OpenHouseEvent) -> (nat);
+  createOrGetConversation: (propertyId: nat) -> (nat);
+  createPropertyListing: (listing: PropertyListing) -> (nat);
+  deleteSavedSearch: (searchId: nat) -> ();
+  deployStamp: () -> (text) query;
+  describeCapabilities: () -> (vec Capability) query;
+  getAdvancedCriteria: (searchId: nat) -> (opt AdvancedSearchCriteria) query;
+  getAdvancedCriteriaForUser: (userId: principal) ->
+   (vec record {
+          nat;
+          AdvancedSearchCriteria;
+        }) query;
+  getAgencyConfig: () -> (opt AgencyConfig) query;
+  getAgentApplicationByPrincipal: ("principal": principal) ->
+   (opt AgentApplication) query;
+  getAgentDirectory: () -> (vec PublicAgent) query;
+  getAllListingStats: () -> (vec ListingStats) query;
+  getAllPropertyListings: () -> (vec PropertyListing) query;
+  getAllUsers: () -> (vec record {
+                            principal;
+                            UserProfile;
+                          }) query;
+  getCallerUserProfile: () -> (opt UserProfile) query;
+  getCallerUserRole: () -> (UserRole__1) query;
+  getConversationMessages: (conversationId: nat) -> (vec Message) query;
+  getInquiriesByProperty: (propertyId: nat) -> (vec Inquiry) query;
+  getInquiriesForAgentCaller: () -> (vec InquiryWithRead) query;
+  getListingStats: (propertyId: nat) -> (ListingStats) query;
+  getListingStatsForAgent: () -> (vec ListingStats) query;
+  getMyAgentApplication: () -> (opt AgentApplication) query;
+  getMyConversations: () -> (vec Conversation) query;
+  getNotifications: () -> (vec Notification) query;
+  getOffersByBuyer: () -> (vec Offer) query;
+  getOffersForAgent: () -> (vec Offer) query;
+  getOffersForProperty: (propertyId: nat) -> (vec Offer) query;
+  getOpenHouseEventsByAgent: () -> (vec OpenHouseEvent) query;
+  getOpenHouseEventsForProperty: (propertyId: nat) ->
+   (vec OpenHouseEvent) query;
+  getOpenHouseRsvpsForEvent: (eventId: nat) -> (vec OpenHouseRsvp) query;
+  getPendingAgentApplications: () -> (vec AgentApplication) query;
+  getPriceAlerts: () -> (vec record {
+                               text;
+                               bool;
+                             }) query;
+  getPropertyListing: (id: nat) -> (PropertyListing) query;
+  getPropertyListingsByCity: (city: text) -> (vec PropertyListing) query;
+  getRecentlyViewed: () -> (vec nat) query;
+  getSavedSearches: (userId: principal) -> (vec SavedSearch) query;
+  getSellerLeads: () -> (vec SellerLead) query;
+  getTourRequestsByAgent: () -> (vec TourRequest) query;
+  getTourRequestsByBuyer: () -> (vec TourRequest) query;
+  getTourRequestsByProperty: (propertyId: nat) -> (vec TourRequest) query;
+  getTourSlotsForAgent: () -> (vec record {
+                                     nat;
+                                     text;
+                                   }) query;
+  getUserFavorites: (userId: principal) -> (vec nat) query;
+  getUserPriceAlerts: (userId: principal) -> (vec Notification) query;
+  getUserProfile: (user: principal) -> (opt UserProfile) query;
+  getWatchdogFlags: () -> (WatchdogResult) query;
+  isCallerAdmin: () -> (bool) query;
+  markAllNotificationsRead: () -> ();
+  markInquiryRead: (inquiryId: nat) -> ();
+  markNotificationRead: (id: nat) -> ();
+  rejectAgentApplication: (appId: nat, reason: opt text) -> ();
+  removeFavorite: (propertyId: nat) -> ();
+  saveAdvancedCriteria: (searchId: nat, criteria: AdvancedSearchCriteria) ->
+   ();
+  saveCallerUserProfile: (profile: UserProfile) -> ();
+  saveSearch: (search: SavedSearch) -> (nat);
+  sendMessage: (conversationId: nat, "text": text) -> (nat);
+  setAgencyConfig: (config: AgencyConfig) -> ();
+  setAvatarUrl: (url: text) -> ();
+  setPriceAlert: (propertyId: text, enabled: bool) -> ();
+  setTourSlot: (tourId: nat, slot: text) -> ();
+  submitAgentApplication: (app: AgentApplication) ->
+   (variant {
+      err: variant {
+             alreadyApplied;
+             validationError;
+           };
+      ok: nat;
+    });
+  submitInquiry: (inquiry: Inquiry) -> (nat);
+  submitOffer: (offer: Offer) -> (nat);
+  submitOpenHouseRsvp: (rsvp: OpenHouseRsvp) -> (nat);
+  submitSellerLead: (lead: SellerLead) -> (nat);
+  submitTourRequest: (request: TourRequest) -> (nat);
+  suspendUser: (target: principal, suspended: bool) -> ();
+  trackPropertyView: (propertyId: nat) -> ();
+  updateEmailAlertEnabled: (searchId: nat, enabled: bool) -> ();
+  updateListingFloorPlan: (id: nat, "blob": ExternalBlob) -> ();
+  updateListingStatus: (id: nat, status: ListingStatus) -> ();
+  updateOfferStatus: (offerId: nat, status: OfferStatus) -> ();
+  updatePropertyListing: (id: nat, updated: PropertyListing) -> ();
+  updateSellerLeadStatus: (leadId: nat, status: SellerLeadStatus) -> ();
+  updateTourRequestStatus: (id: nat, status: TourRequestStatus) -> ();
+  withdrawOffer: (offerId: nat) -> ();
+}
